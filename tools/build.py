@@ -103,6 +103,9 @@ def check(app_dir):
             p = os.path.join(root, n)
             if os.path.islink(p): err.append('links are not allowed: ' + os.path.relpath(p, files))
         for n in names:
+            # the box's web server sends .mjs as application/octet-stream, which
+            # browsers refuse for module scripts: name ES modules *.js
+            if n.endswith('.mjs'): err.append('.mjs is not served as JavaScript by the box, name it .js: ' + os.path.relpath(os.path.join(root, n), files))
             total += os.path.getsize(os.path.join(root, n))
     if total > MAX_FILES: err.append('more than 40 MB')
     err += check_jobs(a, files) + check_ui(a)

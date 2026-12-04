@@ -1,12 +1,12 @@
 // Bridge to pdf.js (display/rendering) and pdf-lib (editing). Everything runs locally in the browser.
-import * as pdfjs from '../vendor/pdfjs/pdf.min.mjs';
+import * as pdfjs from '../vendor/pdfjs/pdf.min.js';
 import * as PDFLib from '../vendor/pdf-lib/pdf-lib.esm.min.js';
 import { canvasToBytes } from './util.js';
 
 export { pdfjs, PDFLib };
 
 const VENDOR = new URL('../vendor/pdfjs/', import.meta.url).href;
-pdfjs.GlobalWorkerOptions.workerSrc = VENDOR + 'pdf.worker.min.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc = VENDOR + 'pdf.worker.min.js';
 
 /**
  * Opens a PDF with pdf.js. The bytes are copied because pdf.js transfers the buffer to the worker.
