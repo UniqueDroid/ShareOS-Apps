@@ -63,3 +63,7 @@ html, body { height: 100%; }
 .dev-add .sos-input { flex: 1; min-width: 0; }
 .badge.ok { color: var(--sos-ok); border-color: var(--sos-ok); }
 .hint b { color: var(--sos-text); }
+.qr { display: block; margin: 6px auto 0; width: 260px; height: 260px; image-rendering: pixelated; background: #fff; border-radius: var(--sos-radius); }
+#view-wg .pane { overflow-y: auto; }
+#view-wg .form { overflow: visible; }
+#view-wg .profiles { flex: none; overflow: visible; }

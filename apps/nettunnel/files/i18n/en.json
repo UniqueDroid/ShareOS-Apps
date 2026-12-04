@@ -67,7 +67,7 @@
   "Gespeichert. Gilt beim nächsten Verbinden.": "Saved. Applies to the next connection.",
   "OpenVPN-Profil wählen": "Choose an OpenVPN profile",
   "IP der Box": "IP of the box",
-  "Im Router eine": "In the router, a",
+  "Im Router eine": "In the router, set up a",
   "Portfreigabe": "port forwarding",
   "(Port": "(port",
   "Ohne Adresse im Internet nutzen die Profile die Heimnetz-Adresse": "Without an address on the internet the profiles use the home network address",
@@ -115,12 +115,98 @@
   "Benutzername": "User name",
   "Gesamten Verkehr der Box durch den Tunnel": "All traffic of the box through the tunnel",
   "Aus: nur die Netze des VPN (z. B. das Büronetz) gehen durch den Tunnel, alles andere wie bisher.": "Off: only the VPN's networks (e.g. the office network) go through the tunnel, everything else as before.",
-  "Beim Start der Box verbinden": "Connect when the box starts"
+  "Beim Start der Box verbinden": "Connect when the box starts",
+  "Schließen": "Close",
+  "Name": "Name",
+  "Box als Endpunkt": "Box as endpoint",
+  "Eingeschaltet: Geräte verbinden sich mit der Box (auch nach einem Neustart)": "On: devices connect to the box (also after a restart)",
+  "Box verbindet sich": "Box connects out",
+  "QR-Code": "QR code",
+  "In der WireGuard-App des Handys „Tunnel hinzufügen“ → „QR-Code scannen“. Der Code enthält den Schlüssel des Geräts – nicht weitergeben.": "In the WireGuard app of the phone: “Add tunnel” → “Scan from QR code”. The code holds the device's key – do not share it.",
+  "WireGuard ist nicht installiert – System-App „wireguard“ im Store installieren.": "WireGuard is not installed – install the system app “wireguard” from the store.",
+  "Diese Firmware hat WireGuard noch nicht im Kernel – ShareOS aktualisieren.": "This firmware has no WireGuard in the kernel yet – update ShareOS.",
+  "Erst alle Geräte entfernen, dann das VPN-Netz ändern.": "Remove all devices first, then change the VPN network.",
+  "Im VPN-Netz ist keine Adresse mehr frei.": "No address left in the VPN network.",
+  "Die Konfiguration hat keinen gültigen privaten Schlüssel ([Interface] PrivateKey).": "The configuration has no valid private key ([Interface] PrivateKey).",
+  "In der Konfiguration fehlt die Adresse ([Interface] Address).": "The configuration lacks the address ([Interface] Address).",
+  "In der Konfiguration fehlt die Gegenstelle ([Peer]).": "The configuration lacks the remote end ([Peer]).",
+  "In der Konfiguration fehlt die Adresse der Gegenstelle (Endpoint) – die Box braucht sie zum Verbinden.": "The configuration lacks the address of the remote end (Endpoint) – the box needs it to connect.",
+  "Eine Gegenstelle ([Peer]) ist unvollständig (PublicKey oder AllowedIPs fehlen).": "A remote end ([Peer]) is incomplete (PublicKey or AllowedIPs missing).",
+  "Das ist keine WireGuard-Konfiguration (unbekannter Abschnitt).": "This is no WireGuard configuration (unknown section).",
+  "Das ist keine WireGuard-Konfiguration (Zeile nicht lesbar).": "This is no WireGuard configuration (line not readable).",
+  "Ungültiger Wert in der Konfiguration:": "Invalid value in the configuration:",
+  "Die Datei ist zu groß.": "The file is too large.",
+  "WireGuard ist nicht gestartet:": "WireGuard did not start:",
+  "Dieses Profil gibt es nicht (mehr).": "This profile does not exist (any more).",
+  "noch nie": "never",
+  "Ohne Adresse im Internet nutzen die Konfigurationen die Heimnetz-Adresse": "Without an address on the internet the configurations use the home address",
+  "Noch kein Gerät. Für jedes Handy, Notebook oder jeden Server einen Namen eintragen und „Gerät hinzufügen“ – es gibt dann eine fertige Konfiguration für die WireGuard-App, auf dem Handy als QR-Code.": "No device yet. Enter a name for each phone, laptop or server and click “Add device” – you then get a ready-made configuration for the WireGuard app, on a phone as a QR code.",
+  "Letzter Kontakt": "Last contact",
+  "Konfiguration herunterladen": "Download configuration",
+  "“ entfernen? Seine Konfiguration funktioniert danach nicht mehr.": "”? Its configuration no longer works afterwards.",
+  "Konfiguration „": "Configuration “",
+  "“ heruntergeladen – in der WireGuard-App des Geräts importieren.": "” downloaded – import it in the WireGuard app of the device.",
+  "Konfiguration auf der Box speichern": "Save configuration on the box",
+  "– die Datei enthält den Schlüssel des Geräts, nicht freigeben.": "– the file holds the device's key, do not share it.",
+  "QR-Code:": "QR code:",
+  "Ohne Adresse im Internet funktionieren die Konfigurationen nur im Heimnetz. Trotzdem speichern?": "Without an address on the internet the configurations only work at home. Save anyway?",
+  "Gespeichert – WireGuard läuft.": "Saved – WireGuard is running.",
+  "Noch keine Konfiguration. Eine WireGuard-Konfiguration (.conf) von der Box oder vom Computer einspielen – sie kommt vom VPN-Anbieter, vom Router oder von einem eigenen Server.": "No configuration yet. Import a WireGuard configuration (.conf) from the box or from the computer – it comes from the VPN provider, the router or your own server.",
+  "wartet auf die Gegenstelle …": "waiting for the remote end …",
+  "Gegenstelle": "Remote end",
+  "Konfiguration gelöscht.": "Configuration deleted.",
+  "Keine Verbindung.": "No connection.",
+  "Konfiguration": "Configuration",
+  "WireGuard-Konfiguration einspielen": "Import WireGuard configuration",
+  "WireGuard-Konfiguration wählen": "Choose WireGuard configuration",
+  "WireGuard verbunden": "WireGuard connected",
+  "WireGuard verbindet …": "WireGuard connecting …",
+  "WireGuard läuft": "WireGuard running",
+  "WireGuard aus": "WireGuard off",
+  "WireGuard fehlt: im ShareOS-Store die System-App „wireguard“ installieren. Danach NetTunnel neu öffnen.": "WireGuard missing: install the system app “wireguard” from the ShareOS store. Then open NetTunnel again.",
+  "verbunden": "connected",
+  "bereinigt": "cleaned"
  },
  "patterns": [
   [
+   "^einrichten: (UDP|TCP) (.+)$",
+   "– $1 $2"
+  ],
+  [
+   "^Heimnetz: im Router eine$",
+   "Home network: in the router, add a"
+  ],
+  [
+   "^(.+?)/24 → (.+?) eintragen, damit Antworten zurückfinden\\.$",
+   "$1/24 → $2, so that answers find their way back."
+  ],
+  [
+   "^vor (\\d+) s$",
+   "$1 s ago"
+  ],
+  [
+   "^vor (\\d+) min$",
+   "$1 min ago"
+  ],
+  [
+   "^Letzter Kontakt (.+?) · ↓ (.+) · ↑ (.+)$",
+   "Last contact $1 · ↓ $2 · ↑ $3"
+  ],
+  [
+   "^VPN-Adresse (.+?) · von (.+)$",
+   "VPN address $1 · from $2"
+  ],
+  [
    "^(.+) –\\ das\\ klappt\\ nur\\ zu\\ Hause\\.\\ Ein\\ DynDNS\\-Name\\ \\(z\\.\\ B\\.\\ vom\\ Router\\)\\ ist\\ besser\\.$",
    "$1 – that only works at home. A DynDNS name (e.g. from the router) is better."
+  ],
+  [
+   "^(.+) Eingeschaltet:\\ Geräte\\ verbinden\\ sich\\ mit\\ der\\ Box\\ \\(auch\\ nach\\ einem\\ Neustart\\)$",
+   "$1 On: devices connect to the box (also after a restart)"
+  ],
+  [
+   "^Ohne\\ Adresse\\ im\\ Internet\\ nutzen\\ die\\ Konfigurationen\\ die\\ Heimnetz\\-Adresse (.+)$",
+   "Without an address on the internet the configurations use the home address $1"
   ],
   [
    "^Ohne\\ Adresse\\ im\\ Internet\\ nutzen\\ die\\ Profile\\ die\\ Heimnetz\\-Adresse (.+)$",
@@ -129,6 +215,10 @@
   [
    "^(.+) –\\ das\\ Profil\\ enthält\\ den\\ Schlüssel\\ des\\ Geräts,\\ nicht\\ freigeben\\.$",
    "$1 – the profile contains the device's key, do not share it."
+  ],
+  [
+   "^(.+) –\\ die\\ Datei\\ enthält\\ den\\ Schlüssel\\ des\\ Geräts,\\ nicht\\ freigeben\\.$",
+   "$1 – the file holds the device's key, do not share it."
   ],
   [
    "^(.+) Auch\\ das\\ Heimnetz\\ erreichbar\\ machen\\ \\(nicht\\ nur\\ die\\ Box\\)$",
@@ -147,8 +237,16 @@
    "$1 so that answers find their way back."
   ],
   [
+   "^Ungültiger\\ Wert\\ in\\ der\\ Konfiguration: (.+)$",
+   "Invalid value in the configuration: $1"
+  ],
+  [
    "^(.+) Die\\ Verbindung\\ wird\\ getrennt\\.$",
    "$1 The connection is closed."
+  ],
+  [
+   "^WireGuard\\ ist\\ nicht\\ gestartet: (.+)$",
+   "WireGuard did not start: $1"
   ],
   [
    "^(.+) Beim\\ Start\\ der\\ Box\\ verbinden$",
@@ -171,12 +269,28 @@
    "In the router, a $1"
   ],
   [
+   "^Letzter\\ Kontakt (.+)$",
+   "Last contact $1"
+  ],
+  [
+   "^Konfiguration (.+)$",
+   "Configuration $1"
+  ],
+  [
    "^VPN\\-Adresse (.+)$",
    "VPN address $1"
   ],
   [
    "^Gespeichert: (.+)$",
    "Saved: $1"
+  ],
+  [
+   "^Gegenstelle (.+)$",
+   "Remote end $1"
+  ],
+  [
+   "^QR\\-Code: (.+)$",
+   "QR code: $1"
   ],
   [
    "^Profil (.+)$",
@@ -211,6 +325,14 @@
   "Port",
   "Server",
   "NetTunnel",
-  "Name"
+  "Name",
+  "WireGuard",
+  "Port (UDP)",
+  "Byte",
+  "Numeric",
+  "Alphanumeric",
+  "Kanji",
+  "bad maskPattern:",
+  "bad rs block @ typeNumber:"
  ]
 }

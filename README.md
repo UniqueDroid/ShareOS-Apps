@@ -51,7 +51,7 @@ browser's storage without it.
 | App | What it does |
 |---|---|
 | [Transmission](apps/transmission) | BitTorrent client by @SamuelSilvaG: every user has their own Transmission service (system app `transmission-daemon`), downloads into their folders |
-| [NetTunnel](apps/nettunnel) | VPN for the box (OpenVPN, system app `openvpn`): as client import profiles and connect; as server reach home from anywhere with a ready-made profile per device; admins only, shown inside ShareOS |
+| [NetTunnel](apps/nettunnel) | VPN for the box with OpenVPN (system app `openvpn`) or WireGuard (system app `wireguard`): as client import profiles and connect; as server reach home from anywhere with a ready-made profile (WireGuard: also a QR code) per device; admins only, shown inside ShareOS |
 | [Tailscale](apps/tailscale) | WireGuard-based mesh VPN client by @SamuelSilvaG: secure zero-config remote access to your box, files (SMB) and web apps from anywhere – connects the box through the ShareOS system app `tailscaled` (admins, ShareOS 0.2.0-beta.8+) |
 | [autobrr-ui](apps/autobrr-ui) | Download automation for IRC announces and RSS feeds by @SamuelSilvaG: filters releases in real time and sends torrents to Transmission (admins, ShareOS 0.2.0-beta.9+) |
 | [Syncthing](apps/syncthing-ui) | Keeps folders in sync between the box, PCs and phones without a cloud: every user has their own Syncthing (system app `syncthing`, ShareOS 0.2.0-beta.20+), only their own folders |
