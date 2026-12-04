@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.1.0] - 2026-12-04
+### Neu
+- **Upload-Ordner wählbar** ([#67](https://github.com/UniqueDroid/ShareOS-Apps/issues/67)): ⚙️ → *Ordner wählen …* nimmt jeden Ordner der Box (Dateidialog der Box), *Standard* geht zurück zu `photos`. Unterordner: Monat (`2026-12`), Jahr und Monat (`2026/12`) oder keine. Gespeichert pro Konto in diesem Browser.
+- **Galerie über alle Monate:** Auswahl *Zeitraum* mit allen Monatsordnern, neueste zuerst; Bilder direkt im gewählten Ordner als „Hauptordner“. Gibt es den aktuellen Monat noch nicht, zeigt sie den neuesten – am 1. sieht die App nicht mehr leer aus.
+
+### Behoben
+- **Kein zweiter Ordner `photos` neben `Photos`:** Ein vorhandener Ordner gleichen Namens in anderer Schreibweise wird genommen (über SMB sind für Windows beide derselbe Name).
+- **Ordner erst beim Upload:** Beim Öffnen der App legt PhotoDrop keine Ordner mehr an, erst beim ersten Upload.
+
 ## [1.0.2] - 2026-10-26
 ### Geändert
 - Folgt den Farben von ShareOS: hell/dunkel und Akzentfarbe (bisher immer das eigene dunkle Farbschema); das Layout bleibt.

@@ -5,7 +5,6 @@
   "Kein persönlicher Ordner auf der Box gefunden.": "No personal folder found on the box.",
   "🗑 Löschen": "🗑 Delete",
   "Verbinde mit Box-Dateisystem...": "Connecting to the box file system...",
-  "Fehler beim Auflisten der Fotos:": "Error listing the photos:",
   "Foto auf der Box gelöscht.": "Photo deleted on the box.",
   "Foto entfernt.": "Photo removed.",
   "Galerie neu laden": "Reload the gallery",
@@ -14,9 +13,30 @@
   "Fotos hier hineinziehen oder tippen": "Drag photos here or tap",
   "Bilder werden automatisch im Monatsordner auf deiner Box abgelegt": "Pictures are stored automatically in the month's folder on your box",
   "Keine Fotos im Ordner gefunden. Lade deine ersten Urlaubsbilder oder Schnappschüsse hoch!": "No photos found in the folder. Upload your first holiday pictures or snapshots!",
-  "0 Fotos": "0 photos"
+  "0 Fotos": "0 photos",
+  "Upload-Ordner und Unterordner": "Upload folder and subfolders",
+  "Zeitraum": "Period",
+  "Einstellungen": "Settings",
+  "Upload-Ordner": "Upload folder",
+  "Ordner wählen …": "Choose folder …",
+  "Standard": "Default",
+  "Unterordner": "Subfolders",
+  "Monat (2026-12)": "Month (2026-12)",
+  "Jahr und Monat (2026/12)": "Year and month (2026/12)",
+  "Keine": "None",
+  "Wird für dein Konto in diesem Browser gespeichert.": "Kept for your account in this browser.",
+  "Fertig": "Done",
+  "Upload-Ordner wählen": "Choose the upload folder"
  },
  "patterns": [
+  [
+   "^Bilder\\ werden\\ automatisch\\ im\\ Monatsordner\\ in\\ (.+?)\\ auf\\ deiner\\ Box\\ abgelegt$",
+   "Pictures are stored automatically in the month's folder in $1 on your box"
+  ],
+  [
+   "^Bilder\\ werden\\ in\\ (.+?)\\ auf\\ deiner\\ Box\\ abgelegt$",
+   "Pictures are stored in $1 on your box"
+  ],
   [
    "^(.+?)\\ Foto\\(s\\)\\ werden\\ hochgeladen\\.\\.\\.$",
    "Uploading $1 photo(s)..."
@@ -42,6 +62,10 @@
    "Error with $1: $2"
   ],
   [
+   "^(.+?)\\ \\(Hauptordner\\)$",
+   "$1 (main folder)"
+  ],
+  [
    "^(.+?)\\ Foto\\(s\\)$",
    "$1 photo(s)"
   ],
@@ -51,8 +75,8 @@
   ]
  ],
  "keep": [
-  "Box: 🏠 \u0000/\u0000/",
   "Account: ...",
-  "PhotoDrop"
+  "PhotoDrop",
+  "Box: 🏠 \u0000/\u0000"
  ]
 }

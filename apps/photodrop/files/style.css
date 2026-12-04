@@ -264,6 +264,41 @@ body.photo-body {
 }
 .hidden { display: none !important; }
 
+/* ================= month picker and settings ================= */
+.month-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--sos-muted);
+}
+.month-bar select { min-width: 160px; }
+.settings {
+  width: min(460px, 94vw);
+  margin: auto;
+  padding: 18px 20px;
+  border: 1px solid color-mix(in srgb, var(--sos-text) 12%, transparent);
+  border-radius: 12px;
+  background: var(--sos-panel);
+  color: var(--sos-text);
+  box-shadow: 0 16px 48px rgba(0,0,0,.45);
+}
+.settings::backdrop { background: rgba(0,0,0,.5); }
+.settings h2 { margin: 0 0 14px; font-size: 16px; }
+.settings-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.settings-label { font-size: 12px; color: var(--sos-muted); }
+.settings-path {
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--sos-text) 6%, transparent);
+  word-break: break-all;
+  font-size: 12px;
+}
+.settings-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.settings-note { margin: 0 0 12px; font-size: 12px; color: var(--sos-muted); }
+.settings-bottom { display: flex; justify-content: flex-end; }
+
 /* ================= phones: the header wraps instead of scrolling ================= */
 @media (max-width: 640px) {
   .photo-header {

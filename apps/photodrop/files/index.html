@@ -12,7 +12,7 @@
     <div class="brand">
       <span class="brand-icon">📸</span>
       <span class="brand-title">PhotoDrop</span>
-      <span class="version-badge">v1.0.1</span>
+      <span class="version-badge">v1.1.0</span>
     </div>
 
     <div class="header-center">
@@ -24,6 +24,7 @@
     </div>
 
     <div class="header-right">
+      <button class="sos-btn hidden" id="settings-btn" title="Upload-Ordner und Unterordner">⚙️</button>
       <button class="sos-btn" id="refresh-btn" title="Galerie neu laden">🔄</button>
       <div class="account-pill" id="user-display">Account: ...</div>
     </div>
@@ -37,8 +38,13 @@
       <div class="dropzone-inner">
         <span class="drop-icon">🖼️</span>
         <span class="drop-title">Fotos hier hineinziehen oder tippen</span>
-        <span class="drop-sub">Bilder werden automatisch im Monatsordner auf deiner Box abgelegt</span>
+        <span class="drop-sub" id="drop-sub">Bilder werden automatisch im Monatsordner auf deiner Box abgelegt</span>
       </div>
+    </div>
+
+    <div class="month-bar hidden" id="month-bar">
+      <label for="month-select">Zeitraum</label>
+      <select id="month-select" class="sos-input"></select>
     </div>
 
     <!-- Gallery Grid -->
@@ -60,6 +66,33 @@
       </div>
     </div>
   </div>
+
+  <!-- Settings -->
+  <dialog class="settings" id="settings">
+    <form method="dialog">
+      <h2>Einstellungen</h2>
+      <div class="settings-row">
+        <span class="settings-label">Upload-Ordner</span>
+        <code class="settings-path" id="settings-path" data-i18n-skip></code>
+        <div class="settings-actions">
+          <button type="button" class="sos-btn" id="folder-pick">Ordner wählen …</button>
+          <button type="button" class="sos-btn" id="folder-default">Standard</button>
+        </div>
+      </div>
+      <div class="settings-row">
+        <label class="settings-label" for="layout-select">Unterordner</label>
+        <select id="layout-select" class="sos-input">
+          <option value="month">Monat (2026-12)</option>
+          <option value="year">Jahr und Monat (2026/12)</option>
+          <option value="none">Keine</option>
+        </select>
+      </div>
+      <p class="settings-note">Wird für dein Konto in diesem Browser gespeichert.</p>
+      <div class="settings-bottom">
+        <button class="sos-btn primary" value="close">Fertig</button>
+      </div>
+    </form>
+  </dialog>
 
   <footer class="photo-footer">
     <span id="photo-count">0 Fotos</span>
