@@ -1,10 +1,11 @@
 #!/bin/sh
 #
 # Copies JAPT (https://github.com/UniqueDroid/JAPT) into files/ and adds the
-# ShareOS integration (files/shareos/). JAPT itself stays unchanged: the only
-# edit is in index.html – the ShareOS theme and SDK are loaded, the
-# integration hooks into the running app (window.japt), and the web app
-# manifest is left out (the box serves all apps from one origin).
+# ShareOS integration (files/shareos/). JAPT itself stays unchanged except:
+# index.html loads the ShareOS theme and SDK, the integration hooks into the
+# running app (window.japt), and the web app manifest is left out (the box
+# serves all apps from one origin); pdf.js ends in .js instead of .mjs (the
+# box's web server would send .mjs with a type browsers refuse for modules).
 #
 #   apps/japt/sync.sh /path/to/a/JAPT/checkout
 #
@@ -22,6 +23,25 @@ done
 cp "$SRC/LICENSE" "$F/LICENSE"
 cp "$SRC/THIRD-PARTY-NOTICES.md" "$F/THIRD-PARTY-NOTICES.md"
 cp "$SRC/icons/brand/japt-mark.svg" "$F/icon.svg"
+
+# The box's web server (uhttpd) sends .mjs as application/octet-stream, and
+# browsers refuse a module script with that type: pdf.js gets the ending .js
+python3 - "$F" <<'PY'
+import os, sys
+f = sys.argv[1]
+for n in ('pdf.min', 'pdf.worker.min'):
+    os.rename(f'{f}/vendor/pdfjs/{n}.mjs', f'{f}/vendor/pdfjs/{n}.js')
+p = f + '/js/engine.js'
+s = open(p, encoding='utf-8').read()
+for a in ("'../vendor/pdfjs/pdf.min.mjs'", "'pdf.worker.min.mjs'"):
+    if s.count(a) != 1:
+        raise SystemExit('js/engine.js of JAPT changed, not found once: ' + a)
+    s = s.replace(a, a.replace('.mjs', '.js'))
+open(p, 'w', encoding='utf-8').write(s)
+left = [os.path.join(d, n) for d, _, ns in os.walk(f) for n in ns if n.endswith('.mjs')]
+if left:
+    raise SystemExit('.mjs files the box cannot serve: ' + ', '.join(left))
+PY
 
 python3 - "$SRC/index.html" "$F/index.html" <<'PY'
 import sys
