@@ -14,7 +14,7 @@ installs them with one click – the same way it offers firmware updates.
 
 ## Apps
 
-45 web apps. Most save their data in the personal folder of the signed-in
+46 web apps. Most save their data in the personal folder of the signed-in
 account on the box (permission `files`, `ShareOS.fs`) and fall back to the
 browser's storage without it.
 
@@ -31,6 +31,7 @@ browser's storage without it.
 | [TaskBoard](apps/taskboard) | Kanban board for tasks; columns stack on phones |
 | [DailyLog](apps/dailylog) | Diary and bullet journal with a calendar |
 | [BoxScan](apps/boxscan) | Document scanner and receipt archive with the phone camera and image filters |
+| [JAPT](apps/japt) | PDF tool: view, combine, split, organize pages, fill in, sign, redact, compress and convert; opens and saves PDFs on the box ([JAPT](https://github.com/UniqueDroid/JAPT) as an app) |
 | [TinyPDF](apps/tinypdf) | PDF viewer (pdf.js) with a drawn signature placed on the page and saved as a new PDF |
 | [ExpenseTracker](apps/expensetracker) | Expenses and budget on the go, CSV export |
 

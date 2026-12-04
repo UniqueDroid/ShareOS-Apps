@@ -1,0 +1,36 @@
+{
+  "id": "japt",
+  "name": "JAPT",
+  "version": "1.0.0",
+  "publisher": "UniqueDroid",
+  "description": {
+    "de": "PDF-Werkzeug: ansehen, zusammenfügen, teilen, Seiten ordnen, ausfüllen, unterschreiben, schwärzen, komprimieren und umwandeln – alles im Browser, PDFs öffnen und speichern auf der Box.",
+    "en": "PDF tool: view, combine, split, organize pages, fill in, sign, redact, compress and convert – all in the browser, PDFs opened from and saved on the box."
+  },
+  "type": "webapp",
+  "entry": "index.html",
+  "icon": "icon.svg",
+  "category": "office",
+  "license": "GPL-2.0-only (JAPT); pdf.js Apache-2.0, pdf-lib MIT, Lucide ISC (see THIRD-PARTY-NOTICES.md)",
+  "homepage": "https://github.com/UniqueDroid/JAPT",
+  "min_shareos": "0.3.0-beta.14",
+  "permissions": [
+    "files"
+  ],
+  "window": {
+    "width": 1280,
+    "height": 820
+  },
+  "opens": [
+    {
+      "ext": [
+        ".pdf"
+      ],
+      "mode": "edit",
+      "label": {
+        "de": "In JAPT öffnen",
+        "en": "Open in JAPT"
+      }
+    }
+  ]
+}
