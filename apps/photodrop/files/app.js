@@ -2,12 +2,15 @@
 
 /**
  * PhotoDrop - Mobiler Foto-Upload und Galerie auf die Box via ShareOS.fs
- * - Ordner: photos/YYYY-MM/
+ * - Ordner: wählbar (Standard photos/ im persönlichen Ordner, ein vorhandenes
+ *   „Photos“ wird genommen), Unterordner YYYY-MM, YYYY/MM oder keine
+ * - Galerie mit Auswahl des Monats
  * - Direkter Upload von Bildern (JPEG, PNG, WebP)
  * - Lightbox-Vorschau und Löschfunktion
  */
 
 const SOS = window.ShareOS || null;
+const IMG_RE = /\.(jpe?g|png|webp|gif)$/i;
 const FS = SOS && SOS.fs ? SOS.fs : null;
 const user = (SOS && SOS.user) || (new URLSearchParams(window.location.search).get('user')) || 'default';
 
@@ -17,6 +20,13 @@ let boxRootName = null;
 let currentPhotos = [];
 let activeLightboxPhoto = null;
 
+// upload folder: { root, path, layout }, remembered per account (the SDK keeps
+// the browser storage of the accounts apart)
+const PREF_KEY = 'photodrop.folder';
+const LAYOUTS = ['month', 'year', 'none'];
+let folder = null;
+let shownRel = null; // folder the gallery shows (relative to the root)
+
 const galleryGrid = document.getElementById('gallery-grid');
 const emptyGallery = document.getElementById('empty-gallery');
 const photoCount = document.getElementById('photo-count');
@@ -24,6 +34,13 @@ const storageStatus = document.getElementById('storage-status');
 const dropzone = document.getElementById('dropzone');
 const filePicker = document.getElementById('file-picker');
 const refreshBtn = document.getElementById('refresh-btn');
+const monthBar = document.getElementById('month-bar');
+const monthSelect = document.getElementById('month-select');
+const dropSub = document.getElementById('drop-sub');
+const settings = document.getElementById('settings');
+const settingsBtn = document.getElementById('settings-btn');
+const settingsPath = document.getElementById('settings-path');
+const layoutSelect = document.getElementById('layout-select');
 
 const lightbox = document.getElementById('lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
@@ -45,11 +62,121 @@ function showBanner(text) {
   b.classList.remove('hidden');
 }
 
+function joinPath(a, b) {
+  return a && b ? `${a}/${b}` : (a || b || '');
+}
+
+// subfolder of a date in the chosen layout
+function subFolder(date) {
+  const y = String(date.getFullYear());
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  if (folder.layout === 'year') return `${y}/${m}`;
+  if (folder.layout === 'none') return '';
+  return `${y}-${m}`;
+}
+
+// folder of the uploads of this month
 function getMonthFolder() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  return `photos/${year}-${month}`;
+  return joinPath(folder.path, subFolder(new Date()));
+}
+
+function loadPref() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PREF_KEY) || 'null');
+    if (p && typeof p === 'object') return p;
+  } catch (e) { /* no stored choice */ }
+  return {};
+}
+
+function savePref(p) {
+  try { localStorage.setItem(PREF_KEY, JSON.stringify(p)); } catch (e) { /* not kept */ }
+}
+
+async function subDirs(rel) {
+  const res = await FS.list(boxRootName, rel);
+  return (res.entries || []).filter(e => e.type === 'dir' || e.type === 'dirlink').map(e => e.name);
+}
+
+// the default: "photos" in the personal folder – an existing folder of that
+// name in any case ("Photos") is used instead of making a second one
+async function defaultPath() {
+  try {
+    const hit = (await subDirs('')).find(n => n.toLowerCase() === 'photos');
+    if (hit) return hit;
+  } catch (e) { /* the root cannot be listed: keep the default */ }
+  return 'photos';
+}
+
+// make the folders of rel that are missing (on the first upload, not on start)
+async function ensureFolder(rel) {
+  const parts = rel.split('/').filter(Boolean);
+  let parent = '';
+  for (const name of parts) {
+    let have = [];
+    try { have = await subDirs(parent); } catch (e) { /* parent missing: made just before */ }
+    if (!have.includes(name)) await FS.mkdir(boxRootName, parent, name);
+    parent = joinPath(parent, name);
+  }
+}
+
+// the months that have a folder, newest first; the chosen folder itself too
+// when there are pictures directly in it. The current month is always offered
+// (uploads go there); list.found: the entries that exist on the box
+async function findMonths() {
+  const list = [];
+  const base = folder.path;
+  try {
+    if (folder.layout === 'month') {
+      (await subDirs(base)).filter(n => /^\d{4}-\d{2}$/.test(n)).forEach(n => list.push(joinPath(base, n)));
+    } else if (folder.layout === 'year') {
+      for (const y of (await subDirs(base)).filter(n => /^\d{4}$/.test(n))) {
+        (await subDirs(joinPath(base, y))).filter(n => /^\d{2}$/.test(n)).forEach(m => list.push(joinPath(base, `${y}/${m}`)));
+      }
+    }
+  } catch (e) { /* the folder does not exist yet */ }
+  list.sort().reverse();
+  const found = list.slice();
+  const current = getMonthFolder();
+  if (!list.includes(current)) list.unshift(current);
+  if (folder.layout !== 'none') {
+    try {
+      const res = await FS.list(boxRootName, base);
+      if ((res.entries || []).some(e => e.type === 'file' && IMG_RE.test(e.name))) { list.push(base); found.push(base); }
+    } catch (e) { /* the folder does not exist yet */ }
+  }
+  list.found = found;
+  return list;
+}
+
+function monthLabel(rel) {
+  if (rel === folder.path) return `${folder.path || '/'} (Hauptordner)`;
+  const sub = rel.slice(folder.path ? folder.path.length + 1 : 0);
+  return sub || (folder.path || '/');
+}
+
+async function loadMonths() {
+  const list = await findMonths();
+  // first start or a new folder: this month if it has a folder, else the
+  // newest one there is – the gallery does not look empty on the 1st
+  if (!list.includes(shownRel)) shownRel = list.found.includes(list[0]) || !list.found.length ? list[0] : list.found[0];
+  monthSelect.innerHTML = '';
+  list.forEach(rel => {
+    const o = document.createElement('option');
+    o.value = rel;
+    o.textContent = monthLabel(rel);
+    if (rel === shownRel) o.selected = true;
+    monthSelect.appendChild(o);
+  });
+  monthBar.classList.toggle('hidden', list.length < 2);
+}
+
+function showFolder() {
+  storageStatus.textContent = `Box: 🏠 ${boxRootName}/${folder.path}`;
+  settingsPath.textContent = `${boxRootName}/${folder.path}`;
+  layoutSelect.value = folder.layout;
+  dropSub.textContent = folder.layout === 'none'
+    ? `Bilder werden in ${folder.path || '/'} auf deiner Box abgelegt`
+    : `Bilder werden automatisch im Monatsordner in ${folder.path || '/'} auf deiner Box abgelegt`;
 }
 
 // 1. Storage & Box Initialisierung
@@ -66,16 +193,18 @@ async function initStorage() {
   try {
     const roots = await FS.roots();
     if (roots && roots.length > 0) {
-      const homeRoot = roots.find(r => r.home) || roots[0];
-      boxRootName = homeRoot.name;
-
-      // Ensure 'photos' and 'photos/YYYY-MM' exist
-      await FS.mkdir(boxRootName, '', 'photos').catch(() => {});
-      const monthRel = getMonthFolder();
-      const parts = monthRel.split('/');
-      await FS.mkdir(boxRootName, parts[0], parts[1]).catch(() => {});
-
-      storageStatus.textContent = `Box: 🏠 ${boxRootName}/${monthRel}/`;
+      const pref = loadPref();
+      const layout = LAYOUTS.includes(pref.layout) ? pref.layout : 'month';
+      if (typeof pref.root === 'string' && typeof pref.path === 'string' && roots.some(r => r.name === pref.root)) {
+        boxRootName = pref.root;
+        folder = { path: pref.path, layout };
+      } else {
+        boxRootName = (roots.find(r => r.home) || roots[0]).name;
+        folder = { path: await defaultPath(), layout };
+      }
+      showFolder();
+      settingsBtn.classList.remove('hidden');
+      await loadMonths();
       await loadBoxPhotos();
     } else {
       showBanner('Kein persönlicher Ordner auf der Box gefunden.');
@@ -91,11 +220,11 @@ async function initStorage() {
 async function loadBoxPhotos() {
   if (!FS || !boxRootName) return;
 
-  const monthFolder = getMonthFolder();
+  const monthFolder = shownRel || getMonthFolder();
   try {
     const res = await FS.list(boxRootName, monthFolder);
     const entries = res.entries || [];
-    const imageFiles = entries.filter(e => e.type === 'file' && /\.(jpe?g|png|webp|gif)$/i.test(e.name));
+    const imageFiles = entries.filter(e => e.type === 'file' && IMG_RE.test(e.name));
 
     currentPhotos = [];
     for (const img of imageFiles) {
@@ -114,7 +243,8 @@ async function loadBoxPhotos() {
 
     renderGallery();
   } catch (e) {
-    console.warn('Fehler beim Auflisten der Fotos:', e);
+    // a month without a folder yet: nothing to show
+    currentPhotos = [];
     renderGallery();
   }
 }
@@ -122,16 +252,17 @@ async function loadBoxPhotos() {
 // 3. Datei-Upload auf die Box
 async function uploadFiles(files) {
   if (!files || !files.length) return;
-  const monthFolder = getMonthFolder();
+  const monthFolder = folder ? getMonthFolder() : '';
 
   showToast(`${files.length} Foto(s) werden hochgeladen...`);
 
   let count = 0;
   for (const file of files) {
-    if (!/\.(jpe?g|png|webp|gif)$/i.test(file.name)) continue;
+    if (!IMG_RE.test(file.name)) continue;
 
     if (FS && boxRootName) {
       try {
+        if (!count) await ensureFolder(monthFolder);
         const handle = await FS.open(boxRootName, monthFolder, file.name, { write: true, create: true });
         await handle.save(file);
         count++;
@@ -151,6 +282,8 @@ async function uploadFiles(files) {
   }
 
   if (FS && boxRootName) {
+    shownRel = monthFolder;
+    await loadMonths();
     await loadBoxPhotos();
     if (SOS && SOS.emit) {
       SOS.emit('file-saved', { to: 'all', path: `box:${boxRootName}/${monthFolder}/` });
@@ -234,6 +367,48 @@ function loadFallbackPhotos() {
   renderGallery();
 }
 
+// Settings: upload folder and subfolders
+async function applyFolder(root, path, layout) {
+  boxRootName = root;
+  folder = { path, layout };
+  shownRel = null;
+  savePref({ root, path, layout });
+  showFolder();
+  await loadMonths();
+  await loadBoxPhotos();
+}
+
+settingsBtn.addEventListener('click', () => settings.showModal());
+
+document.getElementById('folder-pick').addEventListener('click', async () => {
+  let picked = null;
+  try {
+    picked = await SOS.fs.pick({ title: 'Upload-Ordner wählen', folder: true });
+  } catch (e) {
+    showToast(e.message);
+  }
+  if (picked && picked[0]) await applyFolder(picked[0].root, picked[0].path || '', folder.layout);
+});
+
+document.getElementById('folder-default').addEventListener('click', async () => {
+  const roots = await FS.roots();
+  const root = (roots.find(r => r.home) || roots[0]).name;
+  const prevRoot = boxRootName;
+  boxRootName = root;
+  const path = await defaultPath();
+  boxRootName = prevRoot;
+  await applyFolder(root, path, folder.layout);
+});
+
+layoutSelect.addEventListener('change', () => {
+  if (LAYOUTS.includes(layoutSelect.value)) applyFolder(boxRootName, folder.path, layoutSelect.value);
+});
+
+monthSelect.addEventListener('change', () => {
+  shownRel = monthSelect.value;
+  loadBoxPhotos();
+});
+
 // Events
 dropzone.addEventListener('click', () => filePicker.click());
 filePicker.addEventListener('change', (e) => {
@@ -255,7 +430,8 @@ dropzone.addEventListener('drop', (e) => {
 });
 
 refreshBtn.addEventListener('click', () => {
-  initStorage();
+  if (folder) loadMonths().then(loadBoxPhotos);
+  else initStorage();
   showToast('Aktualisiert.');
 });
 
