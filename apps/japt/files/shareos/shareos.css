@@ -1,0 +1,9 @@
+/* JAPT in ShareOS: the accent colour of the user's ShareOS look. Light and
+   dark come from ShareOS as well (see before.js); JAPT's own neutral colours
+   stay, so the layout looks like JAPT. */
+:root, [data-theme="light"], [data-theme="dark"] {
+  --accent: var(--sos-accent);
+  --accent-text: var(--sos-ink, var(--sos-bg));
+  --accent-soft: rgba(var(--sos-rgb), .16);
+  --banner: rgba(var(--sos-rgb), .12);
+}
