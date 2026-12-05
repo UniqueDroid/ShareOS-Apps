@@ -42,7 +42,7 @@
     if (!t) return 'noch nie';
     if (s < 60) return 'vor ' + s + ' s';
     if (s < 3600) return 'vor ' + Math.floor(s / 60) + ' min';
-    return new Date(t * 1000).toLocaleString('de-DE');
+    return new Date(t * 1000).toLocaleString(window.sosLang);
   };
 
   // --- the box as an endpoint ------------------------------------------------------------
@@ -84,7 +84,7 @@
       c.appendChild(top);
       c.appendChild(el('div', 'sub', 'VPN-Adresse ' + d.ip + (d.endpoint ? ' · von ' + d.endpoint.replace(/:\d+$/, '') : '')));
       if (d.handshake) c.appendChild(el('div', 'sub', 'Letzter Kontakt ' + ago(d.handshake) + ' · ↓ ' + fmtBytes(d.rx) + ' · ↑ ' + fmtBytes(d.tx)));
-      else if (d.created) c.appendChild(el('div', 'sub', 'angelegt ' + new Date(d.created * 1000).toLocaleDateString('de-DE')));
+      else if (d.created) c.appendChild(el('div', 'sub', 'angelegt ' + new Date(d.created * 1000).toLocaleDateString(window.sosLang)));
       const acts = el('div', 'acts');
       const btn = (label, fn, cls) => { const x = el('button', 'sos-btn small' + (cls ? ' ' + cls : ''), label); x.addEventListener('click', fn); acts.appendChild(x); };
       const conf = async () => (await WG.config(d.name)).config;

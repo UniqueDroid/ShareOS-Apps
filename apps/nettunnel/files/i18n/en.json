@@ -165,36 +165,15 @@
   "WireGuard aus": "WireGuard off",
   "WireGuard fehlt: im ShareOS-Store die System-App „wireguard“ installieren. Danach NetTunnel neu öffnen.": "WireGuard missing: install the system app “wireguard” from the ShareOS store. Then open NetTunnel again.",
   "verbunden": "connected",
-  "bereinigt": "cleaned"
+  "bereinigt": "cleaned",
+  "aus": "off",
+  "Getrennt.": "Disconnected.",
+  "Gespeichert.": "Saved."
  },
  "patterns": [
   [
-   "^einrichten: (UDP|TCP) (.+)$",
-   "– $1 $2"
-  ],
-  [
-   "^Heimnetz: im Router eine$",
-   "Home network: in the router, add a"
-  ],
-  [
-   "^(.+?)/24 → (.+?) eintragen, damit Antworten zurückfinden\\.$",
-   "$1/24 → $2, so that answers find their way back."
-  ],
-  [
-   "^vor (\\d+) s$",
-   "$1 s ago"
-  ],
-  [
-   "^vor (\\d+) min$",
-   "$1 min ago"
-  ],
-  [
-   "^Letzter Kontakt (.+?) · ↓ (.+) · ↑ (.+)$",
-   "Last contact $1 · ↓ $2 · ↑ $3"
-  ],
-  [
-   "^VPN-Adresse (.+?) · von (.+)$",
-   "VPN address $1 · from $2"
+   "^Gerät „(.+)“ entfernen\\? Seine Konfiguration funktioniert danach nicht mehr\\.( Die Verbindung wird getrennt\\.)?$",
+   "Remove device “$1”? Its configuration no longer works afterwards.$2"
   ],
   [
    "^(.+) –\\ das\\ klappt\\ nur\\ zu\\ Hause\\.\\ Ein\\ DynDNS\\-Name\\ \\(z\\.\\ B\\.\\ vom\\ Router\\)\\ ist\\ besser\\.$",
@@ -207,6 +186,10 @@
   [
    "^Ohne\\ Adresse\\ im\\ Internet\\ nutzen\\ die\\ Konfigurationen\\ die\\ Heimnetz\\-Adresse (.+)$",
    "Without an address on the internet the configurations use the home address $1"
+  ],
+  [
+   "^Konfiguration „(.+)“ heruntergeladen – in der WireGuard-App des Geräts importieren\\.$",
+   "Configuration “$1” downloaded – import it in the WireGuard app of the device."
   ],
   [
    "^Ohne\\ Adresse\\ im\\ Internet\\ nutzen\\ die\\ Profile\\ die\\ Heimnetz\\-Adresse (.+)$",
@@ -229,6 +212,14 @@
    "$1 Server switched on (also starts after a reboot)"
   ],
   [
+   "^Konfiguration „(.+)“ löschen\\?( Die Verbindung wird getrennt\\.)?$",
+   "Delete configuration “$1”?$2"
+  ],
+  [
+   "^(.+?)/24 → (.+?) eintragen, damit Antworten zurückfinden\\.$",
+   "$1/24 → $2, so that answers find their way back."
+  ],
+  [
    "^(.+) Gesamten\\ Verkehr\\ der\\ Box\\ durch\\ den\\ Tunnel$",
    "$1 All traffic of the box through the tunnel"
   ],
@@ -239,6 +230,10 @@
   [
    "^Ungültiger\\ Wert\\ in\\ der\\ Konfiguration: (.+)$",
    "Invalid value in the configuration: $1"
+  ],
+  [
+   "^Letzter Kontakt (.+?) · ↓ (.+) · ↑ (.+)$",
+   "Last contact $1 · ↓ $2 · ↑ $3"
   ],
   [
    "^(.+) Die\\ Verbindung\\ wird\\ getrennt\\.$",
@@ -253,6 +248,14 @@
    "$1 Connect when the box starts"
   ],
   [
+   "^Konfiguration „(.+)“ eingespielt\\.$",
+   "Configuration “$1” imported."
+  ],
+  [
+   "^Gerät „(.+)“ angelegt \\((.+)\\)\\.$",
+   "Device “$1” created ($2)."
+  ],
+  [
    "^Beim\\ Einspielen\\ entfernt: (.+)$",
    "Removed on import: $1"
   ],
@@ -261,8 +264,28 @@
    "Home network: in the router, add a $1"
   ],
   [
+   "^läuft · (\\d+) Geräte verbunden$",
+   "running · $1 devices connected"
+  ],
+  [
    "^Eingespielt\\.\\ Entfernt: (.+)$",
    "Imported. Removed: $1"
+  ],
+  [
+   "^VPN-Adresse (.+?) · von (.+)$",
+   "VPN address $1 · from $2"
+  ],
+  [
+   "^einrichten: (UDP|TCP) (.+)$",
+   "– $1 $2"
+  ],
+  [
+   "^läuft · 1 Gerät verbunden$",
+   "running · 1 device connected"
+  ],
+  [
+   "^Heimnetz: im Router eine$",
+   "Home network: in the router, add a"
   ],
   [
    "^Im\\ Router\\ eine (.+)$",
@@ -271,6 +294,10 @@
   [
    "^Letzter\\ Kontakt (.+)$",
    "Last contact $1"
+  ],
+  [
+   "^Verbindet „(.+)“ …$",
+   "Connecting “$1” …"
   ],
   [
    "^Konfiguration (.+)$",
@@ -291,6 +318,18 @@
   [
    "^QR\\-Code: (.+)$",
    "QR code: $1"
+  ],
+  [
+   "^angelegt (.+)$",
+   "created $1"
+  ],
+  [
+   "^vor (\\d+) min$",
+   "$1 min ago"
+  ],
+  [
+   "^vor (\\d+) s$",
+   "$1 s ago"
   ],
   [
    "^Profil (.+)$",

@@ -81,7 +81,7 @@ function renderState() {
   row('Zustand', STATE_TXT[st.state] || st.state);
   row('Tunnel-Adresse', st.ip || '–');
   row('Server', st.remote || '–');
-  if (st.since) row('Seit', new Date(st.since * 1000).toLocaleString('de-DE'));
+  if (st.since) row('Seit', new Date(st.since * 1000).toLocaleString(window.sosLang));
   row('Empfangen', fmtBytes(st.bytes_in));
   row('Gesendet', fmtBytes(st.bytes_out));
   box.appendChild(dl);
@@ -263,8 +263,8 @@ function renderSrv() {
     c.appendChild(top);
     if (d.online) {
       c.appendChild(el('div', 'sub', 'VPN-Adresse ' + (d.ip || '–') + ' · von ' + (d.real || '–').replace(/:\d+$/, '')));
-      c.appendChild(el('div', 'sub', '↓ ' + fmtBytes(d.bytes_out) + ' · ↑ ' + fmtBytes(d.bytes_in) + (d.since ? ' · seit ' + new Date(d.since * 1000).toLocaleString('de-DE') : '')));
-    } else if (d.created) c.appendChild(el('div', 'sub', 'angelegt ' + new Date(d.created * 1000).toLocaleDateString('de-DE')));
+      c.appendChild(el('div', 'sub', '↓ ' + fmtBytes(d.bytes_out) + ' · ↑ ' + fmtBytes(d.bytes_in) + (d.since ? ' · seit ' + new Date(d.since * 1000).toLocaleString(window.sosLang) : '')));
+    } else if (d.created) c.appendChild(el('div', 'sub', 'angelegt ' + new Date(d.created * 1000).toLocaleDateString(window.sosLang)));
     const acts = el('div', 'acts');
     const btn = (label, fn, cls) => { const x = el('button', 'sos-btn small' + (cls ? ' ' + cls : ''), label); x.addEventListener('click', fn); acts.appendChild(x); };
     btn('Profil herunterladen', async () => { try { download((await SOS.vpn.server.profile(d.name)).profile, d.name); } catch (e) { toast(de(e.message)); } });
