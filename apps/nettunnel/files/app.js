@@ -5,6 +5,7 @@
 //   ShareOS.vpn.server  the box as an OpenVPN server: own CA, one certificate
 //                per device, ready-made .ovpn profiles for phones and laptops
 //   ShareOS.fs   pick an .ovpn file on the box / save a device profile (permission "files")
+//   ShareOS.vpn.wg  WireGuard (system app "wireguard", ShareOS 0.3.0-beta.20+): wg.js
 // The box cleans every profile on import (no scripts, plugins, file
 // references) and runs OpenVPN itself; this page only steers it.
 
@@ -64,8 +65,11 @@ let data = { profiles: [], status: null }, timer = 0;
 function renderState() {
   const st = data.status || {}, s = $('state');
   const on = st.state === 'CONNECTED', busy = st.running && !on;
-  s.className = 'state' + (on ? ' ok' : busy ? ' busy' : '');
-  s.textContent = on ? 'VPN verbunden' : busy ? 'VPN ' + (STATE_TXT[st.state] || st.state) : 'VPN getrennt';
+  // on the WireGuard page the chip shows WireGuard (wg.js)
+  if (mode !== 'wg') {
+    s.className = 'state' + (on ? ' ok' : busy ? ' busy' : '');
+    s.textContent = on ? 'VPN verbunden' : busy ? 'VPN ' + (STATE_TXT[st.state] || st.state) : 'VPN getrennt';
+  }
   const box = $('status'); box.textContent = '';
   if (!st.running) {
     box.appendChild(el('p', 'muted', data.profiles.length ? 'Keine Verbindung. Links ein Profil wählen und verbinden.' : 'Noch kein Profil – oben ein .ovpn-Profil einspielen.'));
@@ -77,7 +81,7 @@ function renderState() {
   row('Zustand', STATE_TXT[st.state] || st.state);
   row('Tunnel-Adresse', st.ip || '–');
   row('Server', st.remote || '–');
-  if (st.since) row('Seit', new Date(st.since * 1000).toLocaleString('de-DE'));
+  if (st.since) row('Seit', new Date(st.since * 1000).toLocaleString(window.sosLang));
   row('Empfangen', fmtBytes(st.bytes_in));
   row('Gesendet', fmtBytes(st.bytes_out));
   box.appendChild(dl);
@@ -132,10 +136,11 @@ async function load() {
   clearTimeout(timer);
   try {
     data = await SOS.vpn.list();
-    if (!data.status.installed) banner('OpenVPN fehlt: im ShareOS-Store die System-App „openvpn“ installieren. Danach NetTunnel neu öffnen.');
+    if (mode === 'wg') { /* wg.js sets the banner there */ }
+    else if (!data.status.installed) banner('OpenVPN fehlt: im ShareOS-Store die System-App „openvpn“ installieren. Danach NetTunnel neu öffnen.');
     else banner('');
   } catch (e) {
-    banner(de(e.message));
+    if (mode !== 'wg') banner(de(e.message));
     $('profiles').textContent = '';
   }
   renderProfiles();
@@ -214,8 +219,10 @@ function setMode(m) {
   document.querySelectorAll('.mode').forEach((b) => b.classList.toggle('on', b.dataset.mode === m));
   $('view-client').classList.toggle('hidden', m !== 'client');
   $('view-server').classList.toggle('hidden', m !== 'server');
+  $('view-wg').classList.toggle('hidden', m !== 'wg');
   try { localStorage.setItem('nettunnel.mode', m); } catch (e) { /* private window */ }
   if (m === 'server') { loadSrv(); loadSrvLog(); }
+  if (window.wgShow) window.wgShow(m === 'wg');
 }
 
 function fillSrvForm() {
@@ -256,8 +263,8 @@ function renderSrv() {
     c.appendChild(top);
     if (d.online) {
       c.appendChild(el('div', 'sub', 'VPN-Adresse ' + (d.ip || '–') + ' · von ' + (d.real || '–').replace(/:\d+$/, '')));
-      c.appendChild(el('div', 'sub', '↓ ' + fmtBytes(d.bytes_out) + ' · ↑ ' + fmtBytes(d.bytes_in) + (d.since ? ' · seit ' + new Date(d.since * 1000).toLocaleString('de-DE') : '')));
-    } else if (d.created) c.appendChild(el('div', 'sub', 'angelegt ' + new Date(d.created * 1000).toLocaleDateString('de-DE')));
+      c.appendChild(el('div', 'sub', '↓ ' + fmtBytes(d.bytes_out) + ' · ↑ ' + fmtBytes(d.bytes_in) + (d.since ? ' · seit ' + new Date(d.since * 1000).toLocaleString(window.sosLang) : '')));
+    } else if (d.created) c.appendChild(el('div', 'sub', 'angelegt ' + new Date(d.created * 1000).toLocaleDateString(window.sosLang)));
     const acts = el('div', 'acts');
     const btn = (label, fn, cls) => { const x = el('button', 'sos-btn small' + (cls ? ' ' + cls : ''), label); x.addEventListener('click', fn); acts.appendChild(x); };
     btn('Profil herunterladen', async () => { try { download((await SOS.vpn.server.profile(d.name)).profile, d.name); } catch (e) { toast(de(e.message)); } });
@@ -345,8 +352,9 @@ if (!SOS || !SOS.vpn) {
   load(); loadLog(); setInterval(loadLog, 15000);
 } else {
   let m = 'client';
-  try { m = localStorage.getItem('nettunnel.mode') === 'server' ? 'server' : 'client'; } catch (e) { /* private window */ }
-  if (m === 'server') setMode('server');
+  try { m = localStorage.getItem('nettunnel.mode') || 'client'; } catch (e) { /* private window */ }
+  if (m === 'wg' && !SOS.vpn.wg) m = 'client';
+  if (m === 'server' || m === 'wg') setMode(m);
   load();
   loadLog();
   setInterval(loadLog, 15000);

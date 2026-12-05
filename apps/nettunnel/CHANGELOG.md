@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- **WireGuard** ([ShareOS #230](https://github.com/UniqueDroid/ShareOS/issues/230)): neuer Reiter *WireGuard* (ShareOS 0.3.0-beta.20+, System-App „wireguard“, `ShareOS.vpn.wg`).
+  - *Box als Endpunkt*: ein-/ausschalten, Adresse im Internet, Port (UDP), VPN-Netz, Heimnetz erreichbar; Hinweise zu Portfreigabe und Route. Pro Gerät ein Name → fertige Konfiguration als QR-Code (für die WireGuard-App des Handys), zum Herunterladen oder auf der Box speichern; verbundene Geräte mit letztem Kontakt und Datenmenge.
+  - *Box verbindet sich*: WireGuard-Konfiguration (.conf) von der Box oder vom Computer einspielen (die Box entfernt Skripte und DNS), verbinden/trennen, gesamter Verkehr oder nur die Netze der Gegenstelle, beim Start verbinden.
+- OpenVPN ist keine feste Voraussetzung mehr: wer nur WireGuard nutzt, braucht nur die System-App „wireguard“; fehlt eine, sagt es der jeweilige Reiter.
+- Englische und andere Oberflächen: zusammengesetzte Meldungen (Gerät angelegt, verbinden, entfernen, Konfiguration eingespielt/heruntergeladen, Status des Servers) werden ganz übersetzt; Datum und Uhrzeit in der Sprache der Oberfläche statt immer deutsch (auch im OpenVPN-Reiter).
+
 ## 1.0.1
 
 - Folgt den Farben von ShareOS: hell/dunkel und Akzentfarbe (bisher immer das eigene dunkle Farbschema); das Layout bleibt.

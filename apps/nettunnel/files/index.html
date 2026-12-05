@@ -15,7 +15,7 @@
     <div class="tb-left">
       <img src="icon.svg" class="app-icon" alt="">
       <span>NetTunnel</span>
-      <span class="tag">1.0.0</span>
+      <span class="tag">1.1.0</span>
     </div>
     <span id="state" class="state">…</span>
   </header>
@@ -25,6 +25,7 @@
   <nav class="modes" role="tablist">
     <button class="mode on" data-mode="client" role="tab">Box als Client</button>
     <button class="mode" data-mode="server" role="tab">Box als Server</button>
+    <button class="mode hidden" data-mode="wg" role="tab" id="mode-wg">WireGuard</button>
   </nav>
 
   <main class="workspace" id="view-client">
@@ -80,6 +81,52 @@
     </section>
   </main>
 
+  <main class="workspace hidden" id="view-wg">
+    <section class="pane">
+      <div class="pane-head"><span>Box als Endpunkt</span><span id="wg-srv-state" class="badge">…</span></div>
+      <form id="wg-srv-form" class="form">
+        <label class="chk"><input type="checkbox" name="enabled"> Eingeschaltet: Geräte verbinden sich mit der Box (auch nach einem Neustart)</label>
+        <label class="fld"><span>Adresse der Box im Internet (DynDNS-Name oder feste IP)</span><input class="sos-input" name="host" placeholder="meinnas.dyndns.org" spellcheck="false"></label>
+        <div class="two">
+          <label class="fld"><span>Port (UDP)</span><input class="sos-input" name="port" type="number" min="1" max="65535" value="51820"></label>
+          <label class="fld"><span>VPN-Netz</span><input class="sos-input" name="net" value="10.9.0.0" spellcheck="false"></label>
+        </div>
+        <label class="chk"><input type="checkbox" name="lan"> Auch das Heimnetz erreichbar machen (nicht nur die Box)</label>
+        <p class="hint" id="wg-srv-hint"></p>
+        <div class="dlg-acts"><button class="sos-btn primary" type="submit">Speichern</button></div>
+      </form>
+      <div class="pane-head"><span>Geräte</span></div>
+      <form id="wg-dev-form" class="dev-add">
+        <input class="sos-input" name="name" placeholder="Name, z. B. handy-jan" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_.\-]{0,31}" required spellcheck="false">
+        <button class="sos-btn primary small" type="submit">Gerät hinzufügen</button>
+      </form>
+      <div id="wg-devices" class="profiles"></div>
+    </section>
+
+    <section class="pane">
+      <div class="pane-head">
+        <span>Box verbindet sich</span>
+        <span class="acts">
+          <button class="sos-btn small" id="wg-add-box">Von der Box …</button>
+          <label class="sos-btn small" for="wg-add-file">Vom Computer …</label>
+          <input type="file" id="wg-add-file" accept=".conf" hidden>
+        </span>
+      </div>
+      <div id="wg-profiles" class="profiles"></div>
+      <div class="pane-head"><span>Verbindung</span></div>
+      <div id="wg-status" class="status"></div>
+    </section>
+  </main>
+
+  <dialog id="qr-dlg" class="sos-dialog">
+    <form method="dialog">
+      <h2 id="qr-title">QR-Code</h2>
+      <p class="hint">In der WireGuard-App des Handys „Tunnel hinzufügen“ → „QR-Code scannen“. Der Code enthält den Schlüssel des Geräts – nicht weitergeben.</p>
+      <canvas id="qr-canvas" width="320" height="320" class="qr"></canvas>
+      <div class="dlg-acts"><button class="sos-btn primary" value="close">Schließen</button></div>
+    </form>
+  </dialog>
+
   <dialog id="dlg" class="sos-dialog">
     <form method="dialog" id="dlg-form">
       <h2 id="dlg-title">Profil einspielen</h2>
@@ -100,6 +147,8 @@
   </dialog>
 
   <div id="toast" class="toast"></div>
+<script src="qrcode.js"></script>
 <script src="app.js"></script>
+<script src="wg.js"></script>
 </body>
 </html>
