@@ -27,7 +27,9 @@ TOP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TAG_RE = re.compile(r'^([a-z][a-z0-9-]{1,31})-v(\d+\.\d+(?:\.\d+)?(?:-[A-Za-z0-9.]+)?)$')
 SYSAPPS_REPO = os.environ.get('SYSAPPS_REPO', 'UniqueDroid/ShareOS')
 ARCH_RE = re.compile(r'^(any|[a-z0-9][a-z0-9-]{0,23})$')
-SAPP_RE = re.compile(r'^([a-z][a-z0-9-]{1,31})-(\d+\.\d+(?:\.\d+)?(?:-[A-Za-z0-9.]+)?)\.sapp$')
+# <id>-<version>.sapp (Kirkwood boxes), <id>-<version>.<arch>.sapp (other
+# processors, ShareOS 0.3.0-beta.21+: mips64 for the DNS-1200-05)
+SAPP_RE = re.compile(r'^([a-z][a-z0-9-]{1,31})-(\d+\.\d+(?:\.\d+)?(?:-[A-Za-z0-9.]+?)?)(?:\.(mips64))?\.sapp$')
 RAW = os.environ.get('GITHUB_RAW_URL', 'https://raw.githubusercontent.com')
 
 
@@ -81,12 +83,12 @@ def system_apps(apps):
             m = SAPP_RE.match(name)
             sumf = assets.get(name + '.sha256')
             if not m or not sumf: continue
-            app_id, version = m.groups()
-            if (app_id, version) in seen or (app_id in apps and apps[app_id].get('type') != 'system'): continue
+            app_id, version, name_arch = m.groups()
+            if (app_id, version, name_arch) in seen or (app_id in apps and apps[app_id].get('type') != 'system'): continue
             meta = raw_json(SYSAPPS_REPO, rel['tag_name'], 'sysapps/%s/app.json' % app_id)
             if not isinstance(meta, dict) or meta.get('type') != 'system' or meta.get('id') != app_id or meta.get('version') != version:
                 continue
-            seen.add((app_id, version))
+            seen.add((app_id, version, name_arch))
             a = apps.setdefault(app_id, {
                 'id': app_id, 'name': meta.get('name', app_id), 'publisher': meta.get('publisher', ''),
                 'description': meta.get('description', ''), 'category': meta.get('category', ''),
@@ -103,7 +105,7 @@ def system_apps(apps):
             # the box hides versions for another one; without it the box takes
             # the Kirkwood boxes' (all system apps before were built for them)
             archf = assets.get(name + '.arch')
-            arch = asset_text(archf).strip() if archf else ''
+            arch = asset_text(archf).strip() if archf else (name_arch or '')
             if ARCH_RE.match(arch):
                 v['arch'] = arch
             a['versions'].append(v)
