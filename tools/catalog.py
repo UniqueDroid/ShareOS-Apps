@@ -26,6 +26,7 @@ API = os.environ.get('GITHUB_API_URL', 'https://api.github.com')
 TOP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TAG_RE = re.compile(r'^([a-z][a-z0-9-]{1,31})-v(\d+\.\d+(?:\.\d+)?(?:-[A-Za-z0-9.]+)?)$')
 SYSAPPS_REPO = os.environ.get('SYSAPPS_REPO', 'UniqueDroid/ShareOS')
+ARCH_RE = re.compile(r'^(any|[a-z0-9][a-z0-9-]{0,23})$')
 SAPP_RE = re.compile(r'^([a-z][a-z0-9-]{1,31})-(\d+\.\d+(?:\.\d+)?(?:-[A-Za-z0-9.]+)?)\.sapp$')
 RAW = os.environ.get('GITHUB_RAW_URL', 'https://raw.githubusercontent.com')
 
@@ -98,6 +99,13 @@ def system_apps(apps):
             # a system app is a pre-release only by its own version (e.g. 1.2.0-rc1);
             # min_shareos keeps it from boxes that are too old
             v['prerelease'] = '-' in version
+            # the processor of its programs (<package>.arch, ShareOS 0.3.0-beta.21+):
+            # the box hides versions for another one; without it the box takes
+            # the Kirkwood boxes' (all system apps before were built for them)
+            archf = assets.get(name + '.arch')
+            arch = asset_text(archf).strip() if archf else ''
+            if ARCH_RE.match(arch):
+                v['arch'] = arch
             a['versions'].append(v)
 
 
