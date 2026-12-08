@@ -33,6 +33,8 @@ jobs:
         run: tools/build.py --check
       - name: Check translations
         run: tools/i18n.py check
+      - name: Check the catalog rules (system apps per processor)
+        run: tools/test-catalog.py
       - name: Build packages
         run: tools/build.py --out dist
       - name: Release new versions
