@@ -1,5 +1,5 @@
 // An open document: its bytes, the undo history and the pdf.js object used for display.
-import { openWithPdfjs } from './engine.js';
+import { openWithPdfjs, openWithPdfLib, pdfjs } from './engine.js';
 import { modal, el } from './util.js';
 import { t } from './i18n.js';
 
@@ -18,16 +18,49 @@ export class PdfDocument {
     this.listeners = new Set();
   }
 
-  /** Opens the current bytes with pdf.js (asks for a password if needed). */
+  /**
+   * Opens the current bytes with pdf.js. A known password (from an earlier prompt or set by
+   * "Protect PDF") is tried first; otherwise the user is asked.
+   */
   async load() {
     const old = this.pdf;
+    let triedKnown = false;
+    let entered = null;
     this.pdf = await openWithPdfjs(this.bytes, {
-      onPassword: (reason) => askPassword(this.name, reason === 2),
+      onPassword: async (reason) => {
+        if (!triedKnown && this.password) { triedKnown = true; return this.password; }
+        entered = await askPassword(this.name, reason === 2 || triedKnown);
+        return entered;
+      },
     });
-    this.encrypted = !!(await this.pdf.getPermissions().catch(() => null)) || await isEncrypted(this.pdf);
+    if (entered != null) this.password = entered;
+    const perms = await this.pdf.getPermissions().catch(() => null);
+    this.permissions = perms ? Array.from(perms) : null; // pdf.js may return a Set or an array
+    this.encrypted = !!this.permissions || await isEncrypted(this.pdf);
     old?.loadingTask.destroy();
     this.numPages = this.pdf.numPages;
     return this;
+  }
+
+  /**
+   * True when the PDF is encrypted and its permissions forbid changing content or pages.
+   * Such files are only edited after "Remove protection" with the owner password.
+   */
+  get restricted() {
+    if (!this.encrypted || !this.permissions) return false;
+    const F = pdfjs.PermissionFlag;
+    return !(this.permissions.includes(F.MODIFY_CONTENTS) && this.permissions.includes(F.ASSEMBLE));
+  }
+
+  /** Opens the current bytes with pdf-lib for editing (decrypted, respecting restrictions). */
+  async openLib() {
+    await this.commitForms();
+    if (this.restricted) {
+      const err = new Error('restricted');
+      err.code = 'RESTRICTED';
+      throw err;
+    }
+    return openWithPdfLib(this.bytes, this.encrypted ? { password: this.password ?? '' } : {});
   }
 
   /** Replaces the content with new bytes (e.g. after a tool ran) and keeps the previous state. */

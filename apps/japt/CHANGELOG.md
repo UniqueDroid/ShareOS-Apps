@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.0] - 2026-12-12
+### Neu
+- **JAPT auf Stand `4b0275f`:** „Text bearbeiten“ (vorhandenen Text direkt im PDF ändern), „PDF schützen“ und „Schutz entfernen“ (Passwort), Rechtsklick-Menü auf den Seiten, zuletzt benutzte PDFs auf der Startseite (im Browser, je Konto getrennt), pdf-lib aktualisiert.
+### Geändert
+- „Als App installieren“ und die Update-Prüfung von JAPT sind in ShareOS aus – neue Versionen kommen über den App Store; „Nach Updates suchen“ sagt das.
+
 ## [1.0.1] - 2026-12-04
 ### Behoben
 - **Schwarze Seite auf der Box:** Der Webserver der Box liefert `.mjs` nicht als JavaScript aus, der Browser lud pdf.js deshalb nicht. pdf.js endet jetzt auf `.js`.

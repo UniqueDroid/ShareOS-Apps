@@ -23,12 +23,13 @@
 		if (app && app.applyTheme) { app.theme = t.theme; app.applyTheme(); }
 	});
 
-	// the box serves all apps from one origin: no service worker of JAPT there
-	// (JAPT gets a registration that never reports an update)
+	// the box serves all apps from one origin: no service worker of JAPT there.
+	// Refused, JAPT's updater stays off (no update checks, no update button);
+	// the app store of ShareOS brings new versions.
 	try {
 		if (navigator.serviceWorker) {
 			navigator.serviceWorker.register = function () {
-				return Promise.resolve({ addEventListener: function () { } });
+				return Promise.reject(new Error('ShareOS: apps have no service worker'));
 			};
 		}
 	} catch (e) { /* read-only in this browser: JAPT then only logs a warning */ }

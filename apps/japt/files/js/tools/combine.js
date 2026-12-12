@@ -65,12 +65,12 @@ export default {
         await addBytes(f.name, await readFileBytes(f));
       }
     };
-    const addBytes = async (name, bytes) => {
-      const it = { name, bytes, pages: 0, ranges: '', thumb: null };
+    const addBytes = async (name, bytes, doc = null) => {
+      const it = { name, bytes, pages: 0, ranges: '', thumb: null, doc };
       items.push(it);
       render();
       try {
-        const pdf = await openWithPdfjs(bytes);
+        const pdf = await openWithPdfjs(bytes, doc?.password ? { onPassword: async () => doc.password } : {});
         it.pages = pdf.numPages;
         const page = await pdf.getPage(1);
         const vp = page.getViewport({ scale: 1 });
@@ -84,7 +84,7 @@ export default {
     };
     const add = async () => addFiles(await pickFiles({ multiple: true }));
     const addOpen = async () => {
-      for (const d of app.docs) await addBytes(d.doc.name, await d.doc.bytesForSave());
+      for (const d of app.docs) await addBytes(d.doc.name, await d.doc.bytesForSave(), d.doc);
     };
 
     // Dropping files in the workspace
@@ -104,7 +104,16 @@ export default {
         const it = ok[k];
         const idx = parsePageRanges(it.ranges, it.pages, { keepOrder: true });
         let src;
-        try { src = await openWithPdfLib(it.bytes); } catch (e) { if (e.code === 'ENCRYPTED') throw new Error(t('err.encryptedFile', { name: it.name })); throw e; }
+        try {
+          if (it.doc?.encrypted) {
+            if (it.doc.restricted) throw Object.assign(new Error('restricted'), { code: 'RESTRICTED' });
+            src = await openWithPdfLib(it.bytes, { password: it.doc.password ?? '' });
+          } else src = await openWithPdfLib(it.bytes);
+        } catch (e) {
+          if (e.code === 'RESTRICTED') throw new Error(t('err.restrictedFile', { name: it.name }));
+          if (e.code === 'ENCRYPTED' || e.code === 'WRONG_PASSWORD') throw new Error(t('err.encryptedFile', { name: it.name }));
+          throw e;
+        }
         const pages = await out.copyPages(src, idx);
         pages.forEach((p) => out.addPage(p));
         progress((k + 1) / ok.length, t('busy.fileOf', { i: k + 1, n: ok.length }));

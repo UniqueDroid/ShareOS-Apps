@@ -220,8 +220,8 @@ export default {
         const libs = new Map();
         const lib = async (s) => {
           if (!libs.has(s)) {
-            try { libs.set(s, await openWithPdfLib(sources[s].bytes)); }
-            catch (e) { if (e.code === 'ENCRYPTED') throw new Error(t('err.encryptedFile', { name: sources[s].name })); throw e; }
+            try { libs.set(s, s === 0 ? await entry.doc.openLib() : await openWithPdfLib(sources[s].bytes)); }
+            catch (e) { if (e.code === 'ENCRYPTED' || e.code === 'WRONG_PASSWORD') throw new Error(t('err.encryptedFile', { name: sources[s].name })); throw e; }
           }
           return libs.get(s);
         };
