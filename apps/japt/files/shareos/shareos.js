@@ -8,6 +8,8 @@
  * - Save (Ctrl+S): a PDF from the box goes back to its file; any other, and
  *   Save as (Ctrl+Shift+S), asks: on the box (file dialog) or download.
  *
+ * - Install as app and update checks are left to the ShareOS app store.
+ *
  * JAPT itself is unchanged: this hooks into the running app (window.japt).
  * Without the permission "files" (no ShareOS.fs) JAPT works as on its own.
  */
@@ -27,6 +29,7 @@ const T = de ? {
 	errSave: 'Konnte nicht auf der Box speichern: {msg}',
 	errOpen: '{name} ließ sich nicht öffnen: {msg}',
 	tooBig: 'Zu groß, um die Datei zu überschreiben (höchstens 64 MB) – bitte mit „Speichern unter“ ablegen.',
+	updates: 'Neue Versionen von JAPT kommen über den App Store von ShareOS.',
 } : {
 	open: 'Open PDF', openText: 'Where should the PDF come from?',
 	fromBox: 'From the box', fromPc: 'From this computer',
@@ -37,6 +40,7 @@ const T = de ? {
 	errSave: 'Could not save on the box: {msg}',
 	errOpen: '{name} could not be opened: {msg}',
 	tooBig: 'Too large to overwrite the file (at most 64 MB) – please use Save as.',
+	updates: 'New versions of JAPT come through the ShareOS app store.',
 };
 const fmt = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 const pdfName = (n) => (/\.pdf$/i.test(n) ? n : `${n}.pdf`);
@@ -87,6 +91,13 @@ async function openFromBox() {
 
 function init() {
 	const own = { openDialog: app.openDialog.bind(app), saveDoc: app.saveDoc.bind(app) };
+
+	// installing and updating are the app store's job in ShareOS: no
+	// "Install as app" (the box has no web app manifest for JAPT), and
+	// "Check for updates" points to the store
+	app.isInstalled = () => true;
+	app.checkForUpdate = () => toast(T.updates, 'info', 6000);
+	app.renderTabbar();
 
 	if (S.fs) {
 		app.openDialog = async () => {

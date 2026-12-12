@@ -33,18 +33,45 @@ export async function openWithPdfjs(bytes, { onPassword } = {}) {
   return task.promise;
 }
 
-/** Loads a PDF with pdf-lib. Encrypted files are rejected with a clear message. */
-export async function openWithPdfLib(bytes) {
+/**
+ * Loads a PDF with pdf-lib. Encrypted files need `password` (use '' for files without an open
+ * password); without it they are rejected with code ENCRYPTED, a wrong one with WRONG_PASSWORD.
+ */
+export async function openWithPdfLib(bytes, { password } = {}) {
   try {
-    return await PDFLib.PDFDocument.load(bytes, { updateMetadata: false });
+    const opts = { updateMetadata: false };
+    if (password != null) opts.password = password;
+    return await PDFLib.PDFDocument.load(bytes, opts);
   } catch (e) {
-    if (/encrypt/i.test(String(e?.message))) {
+    const msg = String(e?.message);
+    if (/password incorrect|needs password/i.test(msg)) {
+      const err = new Error('wrong password');
+      err.code = 'WRONG_PASSWORD';
+      throw err;
+    }
+    if (/encrypt/i.test(msg)) {
       const err = new Error('encrypted');
       err.code = 'ENCRYPTED';
       throw err;
     }
     throw e;
   }
+}
+
+/** Human-readable list of what an encrypted PDF forbids (pdf.js permission flags → i18n keys). */
+export function deniedPermissions(permissions) {
+  if (!permissions) return [];
+  const F = pdfjs.PermissionFlag;
+  const has = (f) => permissions.includes(f);
+  const denied = [];
+  if (!has(F.PRINT)) denied.push('perm.print');
+  else if (!has(F.PRINT_HIGH_QUALITY)) denied.push('perm.printHigh');
+  if (!has(F.COPY)) denied.push('perm.copy');
+  if (!has(F.MODIFY_CONTENTS)) denied.push('perm.modify');
+  if (!has(F.MODIFY_ANNOTATIONS)) denied.push('perm.annotate');
+  if (!has(F.FILL_INTERACTIVE_FORMS)) denied.push('perm.forms');
+  if (!has(F.ASSEMBLE)) denied.push('perm.assemble');
+  return denied;
 }
 
 /** Saves a pdf-lib document. */

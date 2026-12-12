@@ -2,7 +2,7 @@
 // Affected pages are rebuilt as images – the covered content is really gone afterwards.
 import { el, icon } from '../util.js';
 import { t } from '../i18n.js';
-import { PDFLib, pdfjs, savePdfLib, renderPageCanvas, imagesToPdfPages, openWithPdfLib } from '../engine.js';
+import { PDFLib, pdfjs, savePdfLib, renderPageCanvas, imagesToPdfPages } from '../engine.js';
 import { field, textInput, selectInput, checkbox, note, primaryButton, runSafe } from './common.js';
 import { OverlayEditor } from './overlay.js';
 import { toast } from '../util.js';
@@ -21,7 +21,7 @@ export default {
   kind: 'panel',
   needsDoc: true,
   keywords: 'schwärzen redact anonymisieren dsgvo zensieren',
-  open({ app, entry }, body) {
+  open({ app, entry, rects: presetRects }, body) {
     const status = el('p.small', { 'aria-live': 'polite' });
     const editor = new OverlayEditor(entry, {
       drawRects: true,
@@ -94,8 +94,7 @@ export default {
       if (!editor.items.length) return;
       const byPage = new Map();
       for (const it of editor.items) (byPage.get(it.page) || byPage.set(it.page, []).get(it.page)).push(it);
-      await entry.doc.commitForms();
-      const src = await openWithPdfLib(entry.doc.bytes);
+      const src = await entry.doc.openLib();
       const out = await PDFLib.PDFDocument.create();
       // Copy metadata
       out.setTitle(src.getTitle() || '');
@@ -135,6 +134,8 @@ export default {
       el('button.btn.block', { type: 'button', onclick: () => editor.clear() }, icon('eraser', 16), t('redact.clear')),
       status,
       applyBtn);
+    for (const r of presetRects || []) editor.add({ page: r.page, type: 'rect', x: r.x, y: r.y, w: r.w, h: r.h });
+    editor.select(null);
     editor.onChange();
     term.addEventListener('keydown', (e) => { if (e.key === 'Enter') findAndMark(); });
     return () => editor.detach();

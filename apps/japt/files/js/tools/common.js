@@ -1,7 +1,6 @@
 // Shared building blocks for tool panels.
 import { el, icon, toast, parsePageRanges } from '../util.js';
 import { t } from '../i18n.js';
-import { openWithPdfLib } from '../engine.js';
 
 let uid = 0;
 const nextId = (p) => `${p}-${++uid}`;
@@ -73,14 +72,15 @@ export function note(text, kind = 'info') {
 
 /** Load the entry's pdf-lib document (entered form values are applied first). */
 export async function loadLib(entry) {
-  await entry.doc.commitForms();
-  return openWithPdfLib(entry.doc.bytes);
+  return entry.doc.openLib();
 }
 
 /** Consistent error reporting for tools. */
 export function reportError(e) {
-  console.error(e);
-  if (e?.code === 'ENCRYPTED') toast(t('err.encrypted'), 'error', 8000);
+  if (!e?.code) console.error(e); // coded errors are expected and shown as a toast
+  if (e?.code === 'RESTRICTED') toast(t('err.restricted'), 'error', 9000);
+  else if (e?.code === 'ENCRYPTED') toast(t('err.encrypted'), 'error', 8000);
+  else if (e?.code === 'WRONG_PASSWORD') toast(t('pw.wrong'), 'error', 6000);
   else toast(e?.message && !/^[A-Z][a-z]+Error$/.test(e.name || '') ? e.message : t('err.generic', { msg: e?.message || e }), 'error', 7000);
 }
 

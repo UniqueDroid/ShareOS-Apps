@@ -4,8 +4,11 @@ import { t, getLang, setLang, LANGS } from './i18n.js';
 import { PdfDocument } from './document.js';
 import { Viewer } from './viewer.js';
 import { TOOLS, toolById } from './tools/index.js';
-import { renderPageCanvas, pdfjs } from './engine.js';
+import { renderPageCanvas, pdfjs, deniedPermissions } from './engine.js';
 import { VERSION } from './version.js';
+import { listRecent, rememberRecent, getRecentBytes, removeRecent, clearRecent, recentEnabled, setRecentEnabled } from './recent.js';
+import { installContextMenu } from './context-menu.js';
+import { Updater, askVersion } from './updates.js';
 
 const MODES = [
   { id: 'all', label: 'mode.all' },
@@ -98,9 +101,14 @@ class App {
     tabs.append(open);
     const offline = el('span.offline-badge', { title: t('offline.tip') }, icon('shield-check', 16), el('span', {}, t('offline.badge')));
     const themeBtn = iconButton(this.isDark() ? 'sun' : 'moon', t('theme.toggle'), () => this.toggleTheme());
+    const installBtn = this.isInstalled() ? null : iconButton('download', t('install'), () => this.install(), { className: 'install-btn' });
     const langBtn = el('button.lang-btn', { type: 'button', title: t('language'), 'aria-label': t('language'), onclick: () => this.cycleLang() }, icon('languages', 16), el('span', {}, getLang().toUpperCase()));
     const help = iconButton('info', t('about'), () => this.showAbout());
-    bar.append(brand, home, tabs, el('div.spacer'), offline, langBtn, help, themeBtn);
+    const updateBtn = this.updater?.available
+      ? el('button.update-btn', { type: 'button', title: t('update.title'), onclick: () => this.showUpdate() }, icon('refresh-cw', 15), el('span', {}, t('update.button')))
+      : null;
+    // Node.append() would print "null" for a missing button, so drop empty slots first
+    bar.append(...[brand, home, tabs, el('div.spacer'), updateBtn, offline, langBtn, help, installBtn, themeBtn].filter(Boolean));
   }
 
   renderModebar() {
@@ -183,8 +191,10 @@ class App {
 
     const grid = el('div.tile-grid');
     for (const tool of TOOLS) grid.append(this.toolTile(tool));
+    const recentHost = el('section.home-section.recent-host');
+    requestAnimationFrame(() => this.fillRecent());
     return el('div.home', {}, el('div.home-inner', {},
-      drop, recent,
+      drop, recent, recentHost,
       el('section.home-section', {}, el('h2', {}, t('tools.all')), grid)));
   }
 
@@ -348,6 +358,7 @@ class App {
       [t('info.created'), date(info.CreationDate)],
       [t('info.modified'), date(info.ModDate)],
       [t('info.encrypted'), doc.encrypted ? t('yes') : t('no')],
+      ...(doc.encrypted ? [[t('info.restrictions'), deniedPermissions(doc.permissions).map((k) => t(k)).join(', ') || t('none')]] : []),
       [t('info.forms'), info.IsAcroFormPresent ? t('yes') : t('no')],
     ];
     body.append(el('dl.info-list', {}, rows.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)])),
@@ -486,14 +497,17 @@ class App {
       onScaleChange: (s) => { if (entry === this.active && this.zoomLabel) this.zoomLabel.textContent = `${Math.round(s * 100)}%`; },
     });
     await entry.viewer.init();
+    installContextMenu(this, entry);
     doc.on((type, detail) => {
       if (type === 'replaced') {
-        entry.viewer.reload().then(() => {
+        entry.viewer.reloadPromise = entry.viewer.reload().then(() => {
           if (entry === this.active) { this.renderTabbar(); this.renderRight(); this.renderRail(); this.updateBanner(entry); }
         });
+        this.rememberSoon(entry);
       }
     });
     this.docs.push(entry);
+    this.rememberSoon(entry, 0);
     if (activate) this.activate(entry);
     else this.renderTabbar();
     return entry;
@@ -568,6 +582,7 @@ class App {
       }
       doc.dirty = false;
       this.renderTabbar();
+      this.rememberSoon(entry, 0);
       toast(t('saved', { name }), 'success');
     } catch (e) {
       if (e?.name === 'AbortError') return;
@@ -591,8 +606,12 @@ class App {
 
   /** Apply a tool's result: replaces the document, undo stays possible. */
   async applyResult(entry, bytes, label) {
+    const wasEncrypted = entry.doc.encrypted;
     await entry.doc.replace(bytes, label);
     toast(t('applied', { label }), 'success', 6000);
+    // pdf-lib saves decrypted: tell the user once the protection is gone
+    if (wasEncrypted && !entry.doc.encrypted && !entry.doc.unlockedOnPurpose) toast(t('protect.dropped'), 'info', 9000);
+    entry.doc.unlockedOnPurpose = false;
   }
 
   async undo() {
@@ -601,6 +620,133 @@ class App {
     const label = await entry.doc.undo();
     this.renderTabbar();
     toast(t('undone', { label }));
+  }
+
+  /* ---------------- Updates ---------------- */
+
+  updateAvailable() {
+    this.renderTabbar();
+    if (!this.updateToastShown) {
+      this.updateToastShown = true;
+      toast(t('update.ready', { version: this.updater.newVersion?.app || '' }), 'info', 8000);
+    }
+  }
+
+  async checkForUpdate(button) {
+    if (!this.updater?.reg) { toast(t('update.offline'), 'error'); return; }
+    if (this.updater.available) { document.querySelector('dialog.modal[open]')?.close(); this.showUpdate(); return; }
+    if (button) button.disabled = true;
+    const result = await this.updater.check();
+    if (button) button.disabled = false;
+    if (result === 'available') { document.querySelector('dialog.modal[open]')?.close(); this.showUpdate(); }
+    else toast(result === 'latest' ? t('update.latest') : t('update.offline'), result === 'latest' ? 'success' : 'error');
+  }
+
+  async showUpdate() {
+    const up = this.updater;
+    if (!up?.available) return;
+    up.current ||= await askVersion(navigator.serviceWorker.controller);
+    const open = this.docs.length;
+    const keep = open && recentEnabled();
+    const ok = await modal({
+      title: t('update.title'),
+      body: el('div.stack', {},
+        el('p', {}, t('update.text')),
+        el('dl.update-versions', {},
+          el('dt', {}, t('update.installed')), el('dd', {}, Updater.label(up.current) || VERSION),
+          el('dt', {}, t('update.new')), el('dd', {}, Updater.label(up.newVersion) || '–')),
+        open ? el('p.muted', {}, keep ? t('update.reopen') : t('update.closeDocs')) : null,
+        el('p.muted', {}, el('a', { href: 'https://github.com/UniqueDroid/JAPT/releases', target: '_blank', rel: 'noopener' }, t('update.notes')))),
+      actions: [{ label: t('update.later'), value: false }, { label: t('update.now'), primary: true, value: true }],
+    });
+    if (!ok) return;
+    if (keep) {
+      // Keep open files: store them now and reopen them after the reload
+      const ids = [];
+      for (const entry of this.docs) { const item = await this.rememberNow(entry); if (item) ids.push(item.id); }
+      try { sessionStorage.setItem('japt.reopen', JSON.stringify({ ids, active: this.docs.indexOf(this.active) })); } catch { /* ignore */ }
+    }
+    toast(t('update.applying'));
+    up.apply();
+  }
+
+  /** After an update: reopens the files that were open before. */
+  async reopenAfterUpdate() {
+    let data = null;
+    try { data = JSON.parse(sessionStorage.getItem('japt.reopen') || 'null'); sessionStorage.removeItem('japt.reopen'); } catch { return; }
+    if (!data?.ids?.length) return;
+    const items = await listRecent();
+    for (const id of data.ids) {
+      const item = items.find((r) => r.id === id);
+      if (item) await this.openRecent(item);
+    }
+    const target = this.docs[data.active];
+    if (target) this.activate(target);
+    toast(t('update.done', { version: this.updater?.current?.app || VERSION }), 'success');
+  }
+
+  /* ---------------- Recently used ---------------- */
+
+  /** Saves the document's current state in the recent list (debounced, in the background). */
+  rememberSoon(entry, delay = 1500) {
+    if (!recentEnabled()) return;
+    clearTimeout(entry.rememberTimer);
+    entry.rememberTimer = setTimeout(() => this.rememberNow(entry), delay);
+  }
+
+  /** Saves the document's current state in the recent list right away. Resolves to the list entry. */
+  async rememberNow(entry) {
+    clearTimeout(entry.rememberTimer);
+    if (!recentEnabled() || !this.docs.includes(entry)) return null;
+    try {
+      const bytes = await entry.doc.bytesForSave();
+      let thumb = entry.recentThumb;
+      if (!thumb || entry.thumbFor !== entry.doc.bytes) {
+        const page = await entry.doc.pdf.getPage(1);
+        const vp = page.getViewport({ scale: 1 });
+        const { canvas } = await renderPageCanvas(page, 96 / Math.max(vp.width, vp.height));
+        thumb = canvas.toDataURL('image/jpeg', 0.7);
+        entry.recentThumb = thumb;
+        entry.thumbFor = entry.doc.bytes;
+      }
+      const item = await rememberRecent(bytes, { name: entry.doc.name, pages: entry.doc.numPages, thumb });
+      if (this.view === 'home') this.fillRecent();
+      return item;
+    } catch (e) { console.warn('recent', e); return null; }
+  }
+
+  /** Fills the "Recently used" section on the home screen. */
+  async fillRecent() {
+    const host = this.center.querySelector('.recent-host');
+    if (!host) return;
+    const items = await listRecent();
+    clear(host);
+    if (!items.length) return;
+    const fmtDate = (ms) => new Date(ms).toLocaleString(getLang() === 'de' ? 'de-DE' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const list = el('div.recent-list', { role: 'list' });
+    for (const it of items) {
+      list.append(el('div.recent-card', { role: 'listitem' },
+        el('button.recent-open', { type: 'button', title: it.name, onclick: () => this.openRecent(it) },
+          it.thumb ? el('img.recent-thumb', { src: it.thumb, alt: '' }) : el('span.recent-thumb', {}, icon('file-text', 20)),
+          el('span.recent-text', {},
+            el('span.recent-name', {}, it.name),
+            el('small', {}, `${it.pages} ${t('pages')} · ${formatBytes(it.size)} · ${fmtDate(it.updated)}`))),
+        iconButton('x', t('recent.remove', { name: it.name }), async () => { await removeRecent(it.id); this.fillRecent(); }, { className: 'recent-remove', size: 15 })));
+    }
+    host.append(
+      el('div.section-head', {},
+        el('h2', {}, t('recent.title')),
+        el('button.link-btn', { type: 'button', onclick: async () => { await clearRecent(); this.fillRecent(); } }, t('recent.clear'))),
+      list,
+      el('p.muted.small', {}, icon('shield-check', 14), ' ', t('recent.note')));
+  }
+
+  async openRecent(item) {
+    const open = this.docs.find((d) => d.doc.name === item.name);
+    if (open) { this.activate(open); return; }
+    const bytes = await getRecentBytes(item.id);
+    if (!bytes) { toast(t('recent.gone'), 'error'); await removeRecent(item.id); this.fillRecent(); return; }
+    await this.openBytes(item.name, new Uint8Array(bytes));
   }
 
   /* ---------------- Tools ---------------- */
@@ -707,7 +853,9 @@ class App {
       { id: 'close', label: t('closeDocShort'), icon: 'x', when: docOpen, run: () => this.closeDoc(this.active) },
       { id: 'theme', label: t('theme.toggle'), icon: this.isDark() ? 'sun' : 'moon', run: () => this.toggleTheme() },
       { id: 'lang', label: t('language'), icon: 'languages', run: () => this.cycleLang() },
-      { id: 'install', label: t('install'), icon: 'download', when: !!this.installPrompt, run: () => this.install() },
+      { id: 'install', label: t('install'), icon: 'download', when: !this.isInstalled(), run: () => this.install() },
+      { id: 'recent', label: recentEnabled() ? t('recent.off') : t('recent.on'), icon: 'file-stack', run: async () => { await setRecentEnabled(!recentEnabled()); toast(recentEnabled() ? t('recent.turnedOn') : t('recent.turnedOff')); if (this.view === 'home') this.fillRecent(); } },
+      { id: 'update', label: this.updater?.available ? t('update.button') : t('update.check'), icon: 'refresh-cw', run: () => this.checkForUpdate() },
       { id: 'about', label: t('about'), icon: 'info', run: () => this.showAbout() },
     ].filter((c) => c.when !== false);
   }
@@ -825,7 +973,8 @@ class App {
       title: t('about'),
       body: el('div.stack.about', {},
         el('div.about-head', {}, el('img', { src: 'icons/brand/japt-mark.svg', width: 56, height: 56, alt: '' }),
-          el('div', {}, el('strong', {}, 'JAPT – Just Another PDF Tool'), el('small', {}, `Version ${VERSION}`))),
+          el('div', {}, el('strong', {}, 'JAPT – Just Another PDF Tool'), el('small', {}, `Version ${Updater.label(this.updater?.current) || VERSION}`))),
+        this.updater?.reg ? el('div.row', {}, el('button.btn', { type: 'button', onclick: (e) => this.checkForUpdate(e.currentTarget) }, icon('refresh-cw', 16), this.updater.available ? t('update.button') : t('update.check'))) : null,
         el('p', {}, t('about.text')),
         el('ul.bullets', {}, el('li', {}, t('about.p1')), el('li', {}, t('about.p2')), el('li', {}, t('about.p3'))),
         el('p.muted', {}, t('about.licenses')),
@@ -834,11 +983,34 @@ class App {
     });
   }
 
+  /** True when JAPT runs as an installed app (PWA window). */
+  isInstalled() {
+    return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches || navigator.standalone === true;
+  }
+
+  /** Install as app: the browser's own prompt where available, otherwise instructions for this browser. */
   async install() {
-    if (!this.installPrompt) return;
-    this.installPrompt.prompt();
-    await this.installPrompt.userChoice.catch(() => null);
-    this.installPrompt = null;
+    if (this.installPrompt) {
+      const prompt = this.installPrompt;
+      this.installPrompt = null;
+      prompt.prompt();
+      await prompt.userChoice.catch(() => null);
+      return;
+    }
+    const ua = navigator.userAgent;
+    const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const firefox = /Firefox\//.test(ua);
+    const safari = /Safari\//.test(ua) && !/Chrome|Chromium|Edg\//.test(ua);
+    let key = 'install.chromium';
+    if (!window.isSecureContext) key = 'install.https';
+    else if (ios) key = 'install.ios';
+    else if (safari) key = 'install.safari';
+    else if (firefox) key = 'install.firefox';
+    modal({
+      title: t('install'),
+      body: el('div.stack', {}, el('p', {}, t(key)), el('p.muted', {}, t('install.why'))),
+      actions: [{ label: t('ok'), primary: true, value: true }],
+    });
   }
 
   /* ---------------- Global events ---------------- */
@@ -846,6 +1018,8 @@ class App {
   bindGlobal() {
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (this.theme === 'system') { this.applyTheme(); this.renderTabbar(); } });
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); this.installPrompt = e; });
+    window.addEventListener('appinstalled', () => { this.installPrompt = null; toast(t('install.done'), 'success'); this.renderTabbar(); });
+    matchMedia('(display-mode: standalone)').addEventListener('change', () => this.renderTabbar());
     window.addEventListener('beforeunload', (e) => {
       if (this.docs.some((d) => d.doc.dirty)) { e.preventDefault(); e.returnValue = ''; }
     });
@@ -900,13 +1074,5 @@ class App {
 const app = new App(document.getElementById('app'));
 window.japt = app;
 
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('sw.js').then((reg) => {
-    reg.addEventListener('updatefound', () => {
-      const nw = reg.installing;
-      nw?.addEventListener('statechange', () => {
-        if (nw.state === 'installed' && navigator.serviceWorker.controller) toast(t('update.ready'), 'info', 8000);
-      });
-    });
-  }).catch((e) => console.warn('Service Worker', e));
-}
+app.updater = new Updater(() => app.updateAvailable());
+app.updater.start().then(() => app.reopenAfterUpdate());

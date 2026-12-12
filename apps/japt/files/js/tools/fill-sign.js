@@ -16,7 +16,7 @@ export default {
   kind: 'panel',
   needsDoc: true,
   keywords: 'unterschrift signatur sign signature formular ausfüllen fill form text datum',
-  open({ app, entry }, body) {
+  open({ app, entry, placeText }, body) {
     const status = el('p.muted.small', { 'aria-live': 'polite' });
     const editor = new OverlayEditor(entry, {
       onChange: (type) => {
@@ -133,6 +133,11 @@ export default {
       flatten,
       status,
       primaryButton(t('fs.apply'), apply, 'check'));
+
+    if (placeText) {
+      const item = editor.add({ page: placeText.page, type: 'text', x: placeText.x, y: placeText.y, ...textProps() }, { center: true });
+      requestAnimationFrame(() => item.content?.focus());
+    }
 
     return () => editor.detach();
   },
