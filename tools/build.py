@@ -31,7 +31,42 @@ def cron_ok(s):
     return not n or int(n.group(1)) >= 5
 
 
-EXT_RE = re.compile(r'^\.[a-z0-9]{1,10}$')
+# one to three parts (".txt", ".recipevault.json"); more than one part needs
+# ShareOS 0.4.0-beta.1, older versions refuse the manifest
+EXT_RE = re.compile(r'^(\.[a-z0-9]{1,16}){1,3}$')
+# how an app takes the file it was opened with: ShareOS.file of the SDK (also
+# by another name for the SDK object) or the "file" parameter of its address
+READS_FILE_RE = re.compile(r"\b(ShareOS|SOS|S)\s*\.\s*file\b|get\(\s*['\"]file['\"]\s*\)")
+
+
+def _vparse(v):
+    m = re.match(r'^v?(\d+)\.(\d+)(?:\.(\d+))?(?:-(.+))?$', v or '')
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3) or 0), m.group(4)) if m else None
+
+
+def newer_or_same(a, b):
+    """a >= b in the order ShareOS compares versions (a release after its pre-releases)"""
+    x, y = _vparse(a), _vparse(b)
+    if not x or not y: return bool(x)
+    if x[:3] != y[:3]: return x[:3] > y[:3]
+    if x[3] == y[3] or not x[3]: return True
+    if not y[3]: return False
+    p, q = x[3].split('.'), y[3].split('.')
+    for i, j in zip(p, q):
+        if i == j: continue
+        if i.isdigit() and j.isdigit(): return int(i) > int(j)
+        if i.isdigit() or j.isdigit(): return not i.isdigit()
+        return i > j
+    return len(p) >= len(q)
+
+
+def reads_opened_file(files):
+    for root, _, names in os.walk(files):
+        for n in names:
+            if n.endswith(('.js', '.html')) and n != 'sos-i18n.js':
+                with open(os.path.join(root, n), encoding='utf-8', errors='replace') as f:
+                    if READS_FILE_RE.search(f.read()): return True
+    return False
 
 
 def check_ui(a):
@@ -48,7 +83,7 @@ def check_ui(a):
     for e in o:
         ext = e.get('ext') if isinstance(e, dict) else None
         if not isinstance(ext, list) or not 0 < len(ext) <= 32: err.append('opens: ext lists file extensions'); continue
-        err += ['opens: invalid extension %r (like ".txt", lower case)' % x for x in ext if not isinstance(x, str) or not EXT_RE.match(x)]
+        err += ['opens: invalid extension %r (like ".txt" or ".recipevault.json", lower case)' % x for x in ext if not isinstance(x, str) or len(x) > 32 or not EXT_RE.match(x)]
         if e.get('mode', 'view') not in ('view', 'edit'): err.append('opens: mode is "view" or "edit"')
     return err
 
@@ -109,6 +144,13 @@ def check(app_dir):
             total += os.path.getsize(os.path.join(root, n))
     if total > MAX_FILES: err.append('more than 40 MB')
     err += check_jobs(a, files) + check_ui(a)
+    # the file browser offers an app with "opens" under "Open with" for every
+    # file of those types: only an app that reads that file may list them
+    if a.get('opens') and os.path.isdir(files) and not reads_opened_file(files):
+        err.append('opens: the app never reads the file it is opened with (ShareOS.file) – remove "opens", or read the file')
+    multi = [x for e in (a.get('opens') or []) if isinstance(e, dict) for x in (e.get('ext') or []) if isinstance(x, str) and x.count('.') > 1]
+    if multi and not newer_or_same(a.get('min_shareos', '0'), '0.4.0-beta.1'):
+        err.append('opens: an extension of several parts (%s) needs "min_shareos": "0.4.0-beta.1"' % multi[0])
     req = a.get('requires', [])
     if not isinstance(req, list) or len(req) > 5: err.append('requires: a list of at most 5 app ids')
     else: err += ['requires: invalid app id %r' % r for r in req if not isinstance(r, str) or not ID_RE.match(r) or r == a.get('id')]

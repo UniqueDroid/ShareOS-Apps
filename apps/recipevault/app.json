@@ -1,7 +1,7 @@
 {
   "id": "recipevault",
   "name": "RecipeVault",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "publisher": "UniqueDroid",
   "description": {
     "de": "Private Rezeptsammlung mit dynamischem Portionsrechner, Einkaufslisten-Export und ShareOS.fs Speicherung.",
@@ -18,16 +18,5 @@
   "window": {
     "width": 1040,
     "height": 720
-  },
-  "opens": [
-    {
-      "ext": [".json"],
-      "mode": "edit",
-      "label": {
-        "de": "In RecipeVault öffnen",
-        "en": "Open in RecipeVault",
-        "pt": "Abrir no RecipeVault"
-      }
-    }
-  ]
+  }
 }

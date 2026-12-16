@@ -1,7 +1,7 @@
 {
   "id": "packlist",
   "name": "PackList",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "publisher": "UniqueDroid",
   "description": {
     "de": "Smarte Reise-, Camping- & Einkaufs-Packlisten mit Fortschrittsanzeige und ShareOS.fs Speicherung.",
@@ -17,15 +17,5 @@
   "window": {
     "width": 980,
     "height": 700
-  },
-  "opens": [
-    {
-      "ext": [".json"],
-      "mode": "edit",
-      "label": {
-        "de": "In PackList öffnen",
-        "en": "Open in PackList"
-      }
-    }
-  ]
+  }
 }

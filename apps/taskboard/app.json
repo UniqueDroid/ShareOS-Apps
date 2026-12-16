@@ -1,7 +1,7 @@
 {
   "id": "taskboard",
   "name": "TaskBoard",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "publisher": "UniqueDroid",
   "description": {
     "de": "Kanban- & Aufgaben-Board mit responsivem Layout (untereinander auf schmalen Screens) und ShareOS.fs Speicherung.",
@@ -17,15 +17,5 @@
   "window": {
     "width": 1100,
     "height": 720
-  },
-  "opens": [
-    {
-      "ext": [".json"],
-      "mode": "edit",
-      "label": {
-        "de": "In TaskBoard öffnen",
-        "en": "Open in TaskBoard"
-      }
-    }
-  ]
+  }
 }

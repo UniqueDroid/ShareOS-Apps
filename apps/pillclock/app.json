@@ -1,7 +1,7 @@
 {
   "id": "pillclock",
   "name": "PillClock",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "publisher": "UniqueDroid",
   "description": {
     "de": "Diskreter Medikamenten-Einnahmeplan & Vitalwerte-Tracker (Blutdruck, Puls, Gewicht) mit ShareOS.fs Speicherung.",
@@ -17,15 +17,5 @@
   "window": {
     "width": 1040,
     "height": 720
-  },
-  "opens": [
-    {
-      "ext": [".json"],
-      "mode": "edit",
-      "label": {
-        "de": "In PillClock öffnen",
-        "en": "Open in PillClock"
-      }
-    }
-  ]
+  }
 }

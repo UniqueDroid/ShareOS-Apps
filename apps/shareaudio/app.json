@@ -1,7 +1,7 @@
 {
   "id": "shareaudio",
   "name": "ShareAudio",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "publisher": "UniqueDroid",
   "description": {
     "de": "Diktiergerät & Sprachnotizen unterwegs aufnehmen und direkt auf der Box speichern via ShareOS.fs.",
@@ -17,15 +17,5 @@
   "window": {
     "width": 960,
     "height": 680
-  },
-  "opens": [
-    {
-      "ext": [".webm", ".ogg", ".wav", ".mp3", ".m4a"],
-      "mode": "view",
-      "label": {
-        "de": "In ShareAudio anhören",
-        "en": "Play in ShareAudio"
-      }
-    }
-  ]
+  }
 }

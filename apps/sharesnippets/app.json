@@ -1,7 +1,7 @@
 {
   "id": "sharesnippets",
   "name": "ShareSnippets",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "publisher": "UniqueDroid",
   "description": {
     "de": "Code- & Textbaustein-Manager für Befehle, Konfigurationen und Vorlagen mit ShareOS.fs Speicherung.",
@@ -17,15 +17,5 @@
   "window": {
     "width": 1040,
     "height": 720
-  },
-  "opens": [
-    {
-      "ext": [".json", ".sh", ".yml", ".yaml", ".conf"],
-      "mode": "edit",
-      "label": {
-        "de": "In ShareSnippets öffnen",
-        "en": "Open in ShareSnippets"
-      }
-    }
-  ]
+  }
 }
