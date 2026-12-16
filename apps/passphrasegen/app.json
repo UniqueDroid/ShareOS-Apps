@@ -1,7 +1,7 @@
 {
   "id": "passphrasegen",
   "name": "PassphraseGen",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "publisher": "UniqueDroid",
   "description": {
     "de": "Kryptografischer Diceware-Passphrase-Generator mit WebCrypto und ShareOS.fs Historie.",
@@ -17,15 +17,5 @@
   "window": {
     "width": 920,
     "height": 640
-  },
-  "opens": [
-    {
-      "ext": [".json", ".txt"],
-      "mode": "view",
-      "label": {
-        "de": "In PassphraseGen anzeigen",
-        "en": "View in PassphraseGen"
-      }
-    }
-  ]
+  }
 }

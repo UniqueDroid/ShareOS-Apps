@@ -1,7 +1,7 @@
 {
   "id": "quickunit",
   "name": "QuickUnit",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "publisher": "UniqueDroid",
   "description": {
     "de": "Werbefreier Offline-Einheiten- & Währungsrechner mit Schnellkopie und ShareOS.fs Favoriten-Speicherung.",
@@ -17,15 +17,5 @@
   "window": {
     "width": 960,
     "height": 680
-  },
-  "opens": [
-    {
-      "ext": [".json"],
-      "mode": "view",
-      "label": {
-        "de": "In QuickUnit öffnen",
-        "en": "Open in QuickUnit"
-      }
-    }
-  ]
+  }
 }

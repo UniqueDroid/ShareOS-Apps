@@ -1,7 +1,7 @@
 {
   "id": "sysmon",
   "name": "SysMon",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "publisher": "UniqueDroid",
   "description": {
     "de": "System-Monitor und Task-Manager der Box: CPU, Arbeitsspeicher, Temperatur, Lüfter, Last, Netzwerk, Laufwerke und alle Prozesse live – Prozesse beenden, Snapshots auf der Box. Nur für Administratoren.",
@@ -20,18 +20,5 @@
   "window": {
     "width": 1040,
     "height": 720
-  },
-  "opens": [
-    {
-      "ext": [
-        ".json",
-        ".log"
-      ],
-      "mode": "view",
-      "label": {
-        "de": "In SysMon anzeigen",
-        "en": "View in SysMon"
-      }
-    }
-  ]
+  }
 }

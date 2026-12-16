@@ -1,7 +1,7 @@
 {
   "id": "homeping",
   "name": "HomePing",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "publisher": "UniqueDroid",
   "description": {
     "de": "Erreichbarkeit im Homelab, von der Box aus geprüft: Ping, Port oder Webadresse (HTTP/HTTPS), automatisch oder auf Knopfdruck, mit Verlauf je Host. Nur für Administratoren.",
@@ -20,17 +20,5 @@
   "window": {
     "width": 1040,
     "height": 700
-  },
-  "opens": [
-    {
-      "ext": [
-        ".json"
-      ],
-      "mode": "edit",
-      "label": {
-        "de": "In HomePing öffnen",
-        "en": "Open in HomePing"
-      }
-    }
-  ]
+  }
 }

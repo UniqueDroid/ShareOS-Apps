@@ -1,7 +1,7 @@
 {
   "id": "smartbudget",
   "name": "SmartBudget",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "publisher": "UniqueDroid",
   "description": {
     "de": "Strom-, Gas- und Energiekosten-Tracker mit Zählerstandserfassung, Kostenprognose und ShareOS.fs Speicherung.",
@@ -17,15 +17,5 @@
   "window": {
     "width": 1080,
     "height": 720
-  },
-  "opens": [
-    {
-      "ext": [".json", ".csv"],
-      "mode": "edit",
-      "label": {
-        "de": "In SmartBudget öffnen",
-        "en": "Open in SmartBudget"
-      }
-    }
-  ]
+  }
 }

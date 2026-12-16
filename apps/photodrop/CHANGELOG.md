@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.1.1] - 2026-12-16
+### Entfernt
+- Die Verknüpfung mit Dateitypen (`opens`) im Manifest: Die App liest keine Datei, mit der sie aus dem Dateibrowser geöffnet wird, und wurde dort trotzdem unter *Öffnen mit* für jede passende Datei angeboten (z. B. für jede `.json`). Ihre eigenen Daten bleiben unverändert.
+
 ## [1.1.0] - 2026-12-04
 ### Neu
 - **Upload-Ordner wählbar** ([#67](https://github.com/UniqueDroid/ShareOS-Apps/issues/67)): ⚙️ → *Ordner wählen …* nimmt jeden Ordner der Box (Dateidialog der Box), *Standard* geht zurück zu `photos`. Unterordner: Monat (`2026-12`), Jahr und Monat (`2026/12`) oder keine. Gespeichert pro Konto in diesem Browser.

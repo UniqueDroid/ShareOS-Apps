@@ -1,7 +1,7 @@
 {
   "id": "speedcheck",
   "name": "SpeedCheck",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "publisher": "UniqueDroid",
   "description": {
     "de": "Verbindung zwischen diesem Gerät und der Box messen – zu Hause oder unterwegs über VPN: Ping, Jitter und Durchsatz, mit Protokoll auf der Box.",
@@ -20,18 +20,5 @@
   "window": {
     "width": 960,
     "height": 680
-  },
-  "opens": [
-    {
-      "ext": [
-        ".json",
-        ".log"
-      ],
-      "mode": "view",
-      "label": {
-        "de": "In SpeedCheck anzeigen",
-        "en": "View in SpeedCheck"
-      }
-    }
-  ]
+  }
 }

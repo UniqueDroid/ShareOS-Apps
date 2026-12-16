@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.1.3] - 2026-12-16
+### Entfernt
+- Die Verknüpfung mit Dateitypen (`opens`) im Manifest: Die App liest keine Datei, mit der sie aus dem Dateibrowser geöffnet wird, und wurde dort trotzdem unter *Öffnen mit* für jede passende Datei angeboten (z. B. für jede `.json`). Ihre eigenen Daten bleiben unverändert.
+
 ## [1.1.2] - 2026-11-08
 ### Hinzugefügt
 - Portugiesische Übersetzung (`i18n/pt.json`) und Lokalisierung der App-Manifestdaten auf Portugiesisch.

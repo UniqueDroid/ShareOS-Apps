@@ -1,7 +1,7 @@
 {
   "id": "dailylog",
   "name": "DailyLog",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "publisher": "UniqueDroid",
   "description": {
     "de": "Persönliches Tagebuch & Bullet Journal mit Kalendernavigation und ShareOS.fs Speicherung.",
@@ -17,15 +17,5 @@
   "window": {
     "width": 1040,
     "height": 720
-  },
-  "opens": [
-    {
-      "ext": [".md", ".txt"],
-      "mode": "edit",
-      "label": {
-        "de": "In DailyLog öffnen",
-        "en": "Open in DailyLog"
-      }
-    }
-  ]
+  }
 }
