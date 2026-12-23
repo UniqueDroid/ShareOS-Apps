@@ -229,7 +229,8 @@
 			try {
 				const f = await fm.fileOf(S[0].name);
 				const box = $('.prev .pv-media', content);
-				if (box && fm.selected()[0] === S[0]) box.innerHTML = S[0].kind === 'image' ? `<img alt="" src="${esc(f.url)}">` : S[0].kind === 'video' ? `<video muted preload="metadata" src="${esc(f.url)}"></video>` : box.innerHTML;
+				if (box && S[0].kind === 'pdf') { if ((S[0].size || 0) < 25e6) await FMUI.pdf(box, f.url, S[0].size || 0, 1, () => box.isConnected && fm.selected()[0] === S[0]); }
+				else if (box && fm.selected()[0] === S[0]) box.innerHTML = S[0].kind === 'image' ? `<img alt="" src="${esc(f.url)}">` : S[0].kind === 'video' ? `<video muted preload="metadata" src="${esc(f.url)}"></video>` : box.innerHTML;
 			} catch (e) { /* preview is optional */ }
 		}
 		focusRename();

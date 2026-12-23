@@ -259,7 +259,7 @@
 				if (e.kind === 'image') box.innerHTML = `<img alt="" src="${esc(f.url)}">`;
 				else if (e.kind === 'video') box.innerHTML = `<video controls preload="metadata" src="${esc(f.url)}"></video>`;
 				else if (e.kind === 'audio') box.innerHTML = `<audio controls preload="metadata" src="${esc(f.url)}"></audio>`;
-				else if (e.kind === 'pdf') box.innerHTML = `<iframe title="${esc(e.name)}" src="${esc(f.url)}"></iframe>`;
+				else if (e.kind === 'pdf') { if ((e.size || 0) < 25e6) await FMUI.pdf(box, f.url, e.size || 0, 1, () => box.isConnected && fm.selected()[0] === e); }
 				else { const t = await fm.readText(e.name, 8192); if (fm.selected()[0] !== e) return; box.innerHTML = '<pre></pre>'; $('pre', box).textContent = t; }
 			} catch (err) { /* preview is optional */ }
 		}

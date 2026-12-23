@@ -235,7 +235,10 @@ button { font: inherit; color: inherit; }
 .fm-viewer .fm-btn { min-width: 0; height: 26px; background: rgba(255, 255, 255, .1); border-color: transparent; color: #fff; box-shadow: none; }
 .fm-vbody { display: grid; place-items: center; min-height: 0; padding: 14px; }
 .fm-vbody img, .fm-vbody video { max-width: 100%; max-height: 100%; }
-.fm-vbody iframe { width: 100%; height: 100%; border: 0; background: #fff; border-radius: 4px; }
+.fm-vbody .fm-pdf { width: min(100%, 1100px); height: 100%; overflow: auto; }
+.fm-pdf canvas { display: block; width: 100%; margin: 0 0 12px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+.pv-media .fm-pdf { width: 100%; }
+.pv-media .fm-pdf canvas { margin: 0; border-radius: 4px; }
 .fm-vtext { width: 100%; height: 100%; margin: 0; padding: 14px; overflow: auto; border-radius: 6px; background: #fff; color: #222; font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; user-select: text; }
 .fm-vaudio { display: grid; justify-items: center; gap: 20px; }
 .fm-vbig { font-size: 96px; opacity: .6; }
