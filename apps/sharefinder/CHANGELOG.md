@@ -1,3 +1,7 @@
+## 1.1.3
+
+- **PDF files are shown, not downloaded.** Opening a PDF in Quick Look downloaded it, as a file named "file" without an extension. The box hands PDF files to apps as downloads, so the frame meant for the preview never worked. The app now draws them itself (pdf.js, included): the first page in the preview, all pages in the viewer.
+
 ## 1.1.2
 
 - Column view: **⌘⌫ / Ctrl+⌫ (or Del) deletes the folder you just clicked.** A click on a folder opens it as the next column and selects nothing in it, so the key did nothing. It now goes to the folder it is in, selects it and asks before deleting, as the Finder does.

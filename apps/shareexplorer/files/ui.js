@@ -172,6 +172,60 @@
 		};
 	}
 
+	/* ---- PDF: drawn here with pdf.js (vendor/pdfjs, loaded with the first PDF).
+	 * The box hands an app every file that is not a picture or media as a
+	 * download, so a frame with the address of a PDF only saved it. ----
+	 * pages: how many at most (0: all, each one drawn when it comes into view) */
+	const PDF_MAX = 100e6;
+	let pdfLib = null;
+	const pdfjs = () => (pdfLib = pdfLib || import('./vendor/pdfjs/pdf.min.js').then((m) => {
+		m.GlobalWorkerOptions.workerSrc = new URL('vendor/pdfjs/pdf.worker.min.js', document.baseURI).href;
+		return m;
+	}, (e) => { pdfLib = null; throw e; }));
+	async function pdf(box, url, size, pages, alive) {
+		const task = await (async () => {
+			if (size > PDF_MAX) throw new Error('size');
+			const [lib, r] = await Promise.all([pdfjs(), fetch(url)]);
+			if (!r.ok) throw new Error('HTTP ' + r.status);
+			return lib.getDocument({ data: new Uint8Array(await r.arrayBuffer()), isEvalSupported: false });
+		})();
+		const doc = await task.promise;
+		if (!alive()) { task.destroy(); return; }
+		const wrap = document.createElement('div');
+		wrap.className = 'fm-pdf';
+		box.replaceChildren(wrap);
+		const width = Math.max(120, Math.min(wrap.clientWidth || box.clientWidth, 1100));
+		const n = pages ? Math.min(pages, doc.numPages) : doc.numPages;
+		const draw = async (c) => {
+			const page = await doc.getPage(+c.dataset.page), one = page.getViewport({ scale: 1 });
+			const css = width / one.width, vp = page.getViewport({ scale: css * Math.min(window.devicePixelRatio || 1, 2) });
+			c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+			c.style.aspectRatio = `${one.width} / ${one.height}`;
+			await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+			page.cleanup();
+		};
+		const first = (await doc.getPage(1)).getViewport({ scale: 1 });
+		const seen = new IntersectionObserver((list) => {
+			for (const e of list) {
+				const c = e.target;
+				if (!c.isConnected) { seen.disconnect(); return; }
+				if (e.isIntersecting && !c.dataset.on) { c.dataset.on = '1'; draw(c).catch(() => { delete c.dataset.on; }); }
+				// far away again: give its memory back
+				else if (!e.isIntersecting && c.dataset.on && n > 6) { delete c.dataset.on; c.width = c.height = 1; }
+			}
+		}, { root: pages ? null : wrap, rootMargin: '600px 0px' });
+		for (let i = 1; i <= n; i++) {
+			const c = document.createElement('canvas');
+			c.dataset.page = i; c.width = c.height = 1;
+			c.style.aspectRatio = `${first.width} / ${first.height}`;
+			wrap.append(c);
+			seen.observe(c);
+		}
+		// closed or another file: stop pdf.js and its worker
+		const mo = new MutationObserver(() => { if (!wrap.isConnected) { mo.disconnect(); seen.disconnect(); task.destroy(); } });
+		mo.observe(document.body, { childList: true, subtree: true });
+	}
+
 	/* ---- viewer: pictures, video, audio, text, PDF straight from the box ----
 	 * list: entries of the folder that can be shown (← → step through them) */
 	async function viewer(fm, name, o) {
@@ -201,7 +255,8 @@
 				if (k === 'image') body.innerHTML = `<img alt="${esc(n)}" src="${esc(f.url)}">`;
 				else if (k === 'video') body.innerHTML = `<video controls autoplay src="${esc(f.url)}"></video>`;
 				else if (k === 'audio') body.innerHTML = `<div class="fm-vaudio"><div class="fm-vbig">♪</div><audio controls autoplay src="${esc(f.url)}"></audio></div>`;
-				else if (k === 'pdf') body.innerHTML = `<iframe title="${esc(n)}" src="${esc(f.url)}"></iframe>`;
+				else if (k === 'pdf') await pdf(body, f.url, e.size || 0, 0, () => w.isConnected && list[i] === n)
+					.catch(() => { if (list[i] === n) body.innerHTML = `<p class="fm-verr">${esc(T('Dieses PDF lässt sich hier nicht anzeigen. Bitte herunterladen.'))}</p>`; });
 				else {
 					const t = await fm.readText(n, 262144);
 					body.innerHTML = `<pre class="fm-vtext"></pre>`;
@@ -246,5 +301,5 @@
 		};
 	}
 
-	window.FMUI = { esc, $, T, menu, closeMenu, dialog, confirmDlg, promptDlg, info, toast, viewer, progress, look };
+	window.FMUI = { esc, $, T, menu, closeMenu, dialog, confirmDlg, promptDlg, info, toast, pdf, viewer, progress, look };
 })();
