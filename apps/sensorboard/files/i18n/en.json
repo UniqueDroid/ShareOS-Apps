@@ -1,0 +1,82 @@
+{
+ "exact": {
+  "Zeitraum": "Period",
+  "Tag": "Day",
+  "Woche": "Week",
+  "Monat": "Month",
+  "Jahr": "Year",
+  "Zurück": "Back",
+  "Vor": "Forward",
+  "Jetzt": "Now",
+  "CSV-Export": "CSV export",
+  "Aktuelle Werte": "Current values",
+  "Verlauf": "History",
+  "Zeitraum in Zahlen": "The period in numbers",
+  "Gerät": "Device",
+  "Wert": "Value",
+  "Niedrigster": "Lowest",
+  "Mittel": "Average",
+  "Höchster": "Highest",
+  "Gerät einrichten": "Set up device",
+  "Name": "Name",
+  "Einheit": "Unit",
+  "Mindestens": "Minimum",
+  "Höchstens": "Maximum",
+  "Leer lassen: keine Grenze. Die Grenzen werden geprüft, solange die App offen ist.": "Leave empty for no limit. The limits are checked while the app is open.",
+  "Abbrechen": "Cancel",
+  "Speichern": "Save",
+  "Temperatur": "Temperature",
+  "Luftfeuchte": "Humidity",
+  "Taupunkt": "Dew point",
+  "Luftdruck": "Air pressure",
+  "Feinstaub PM2,5": "Particulates PM2.5",
+  "Feinstaub PM10": "Particulates PM10",
+  "Helligkeit": "Brightness",
+  "Bodenfeuchte": "Soil moisture",
+  "Batterie": "Battery",
+  "Spannung": "Voltage",
+  "Strom": "Current",
+  "Leistung": "Power",
+  "Energie": "Energy",
+  "WLAN-Signal": "Wi-Fi signal",
+  "gerade eben": "just now",
+  "Kein neuer Wert:": "No new value:",
+  "Keine Werte in diesem Zeitraum": "No values in this period",
+  "Alles ausgeblendet": "Everything is hidden",
+  "Speichern auf der Box fehlgeschlagen:": "Saving on the box failed:",
+  "Die Box antwortet nicht:": "The box does not answer:",
+  "Der Verlauf lässt sich nicht lesen:": "The history cannot be read:",
+  "Der Verlauf wird nicht aufgezeichnet. Ein Administrator schaltet ihn unter Dienste → MQTT ein.": "The history is not being recorded. An administrator switches it on under Services → MQTT.",
+  "Noch keine Werte. Ein Sensor sendet an den MQTT-Broker der Box, zum Beispiel an sensors/wohnzimmer/temperature.": "No values yet. A sensor sends to the MQTT broker of the box, for example to sensors/living-room/temperature.",
+  "Ohne App-Laufwerk gibt es nur die Werte der letzten 26 Stunden.": "Without an apps drive there are only the values of the last 26 hours.",
+  "Kein Zugriff auf die Sensoren. Öffne die App noch einmal aus ShareOS.": "No access to the sensors. Open the app from ShareOS again.",
+  "SensorBoard braucht ShareOS 0.4.0-beta.5 oder neuer und wird aus ShareOS geöffnet.": "SensorBoard needs ShareOS 0.4.0-beta.5 or newer and is opened from ShareOS."
+ },
+ "patterns": [
+  [
+   "^Speichern\\ auf\\ der\\ Box\\ fehlgeschlagen: (.+)$",
+   "Saving on the box failed: $1"
+  ],
+  [
+   "^vor (\\d+) Tagen$",
+   "$1 days ago"
+  ],
+  [
+   "^vor (\\d+) min$",
+   "$1 min ago"
+  ],
+  [
+   "^vor (\\d+) h$",
+   "$1 h ago"
+  ],
+  [
+   "^unter (.+)$",
+   "below $1"
+  ],
+  [
+   "^über (.+)$",
+   "above $1"
+  ]
+ ],
+ "words": []
+}

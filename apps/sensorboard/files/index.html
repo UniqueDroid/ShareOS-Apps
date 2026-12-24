@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SensorBoard</title>
+  <link rel="stylesheet" href="/_shareos/theme.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="sos-app">
+  <header class="bar">
+    <h1>SensorBoard</h1>
+    <div class="seg" id="ranges" role="group" aria-label="Zeitraum">
+      <button data-range="day">Tag</button>
+      <button data-range="week">Woche</button>
+      <button data-range="month">Monat</button>
+      <button data-range="year">Jahr</button>
+    </div>
+    <div class="nav">
+      <button id="back" title="Zurück" aria-label="Zurück">‹</button>
+      <span id="period"></span>
+      <button id="fwd" title="Vor" aria-label="Vor">›</button>
+      <button id="today">Jetzt</button>
+    </div>
+    <button id="csv" class="right">CSV-Export</button>
+  </header>
+
+  <div id="note" class="note" hidden></div>
+  <div id="alarms" class="alarms" role="status" hidden></div>
+
+  <main>
+    <section id="cards" class="cards" aria-label="Aktuelle Werte"></section>
+    <section id="charts" class="charts" aria-label="Verlauf"></section>
+    <section id="stats" class="panel" hidden>
+      <h2>Zeitraum in Zahlen</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Gerät</th><th>Wert</th><th class="n">Niedrigster</th><th class="n">Mittel</th><th class="n">Höchster</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </section>
+  </main>
+
+  <dialog id="dlg" aria-labelledby="dlg-title">
+    <form method="dialog" id="form">
+      <h2 id="dlg-title">Gerät einrichten</h2>
+      <label>Name<input id="f-name" maxlength="40"></label>
+      <div id="f-series"></div>
+      <p class="hint">Leer lassen: keine Grenze. Die Grenzen werden geprüft, solange die App offen ist.</p>
+      <div class="actions"><button type="button" id="dlg-cancel">Abbrechen</button><button class="primary" value="ok">Speichern</button></div>
+    </form>
+  </dialog>
+
+  <div id="tip" class="tip" hidden></div>
+
+  <script src="/_shareos/app.js"></script>
+  <script src="sos-i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
