@@ -14,7 +14,7 @@ installs them with one click – the same way it offers firmware updates.
 
 ## Apps
 
-46 web apps. Most save their data in the personal folder of the signed-in
+47 web apps. Most save their data in the personal folder of the signed-in
 account on the box (permission `files`, `ShareOS.fs`) and fall back to the
 browser's storage without it.
 
@@ -61,6 +61,7 @@ browser's storage without it.
 | [SysMon](apps/sysmon) | System monitor and task manager of the box: CPU, memory, temperature, fan, drives and every process live; end processes (admins, permission `sysinfo`) |
 | [DockerDeck](apps/dockerdeck) | Docker containers of your servers through their Docker API: state, stacks, ports, start/stop/restart, log with CPU and memory (admins, permission `docker`) |
 | [TuyaPulse](apps/tuyapulse) | Local Tuya smart-home devices without the cloud: find them, switch them, power readings (protocol 3.3/3.4; admins, permission `tuya`) |
+| [SensorBoard](apps/sensorboard) | Values of the sensors at home that reach the MQTT broker of the box (system app `mosquitto`): current values per room, graphs for day, week, month and year, limits, CSV export (every account, permission `sensors`, ShareOS 0.4.0-beta.5+) |
 
 **Security**
 
@@ -179,6 +180,7 @@ releases stay on GitHub.
 | `sysinfo` | The box's values through `ShareOS.sysinfo` – `info()` (CPU from two samples, memory, temperature, fan, load, network, drives with use and standby), `processes()` (user, memory, CPU ticks, command line), `kill(pid, signal)` (never init, kernel threads or what keeps ShareOS running); needs `files`; ShareOS 0.2.0-beta.11+. **Admin accounts only.** |
 | `netcheck` | Checks **from the box** through `ShareOS.netcheck.check([{kind: 'ping', host, count}, {kind: 'tcp', host, port}, {kind: 'http', url}])` – up to 32 side by side with short time limits; one result per check `{ok, ms, error, …}` (also `.ping()`, `.tcp()`, `.http()`); needs `files`; ShareOS 0.2.0-beta.11+. **Admin accounts only.** |
 | `tuya` | Tuya smart-home devices on the home network **without the cloud** through `ShareOS.tuya` – `discover(seconds)` (their announcements on UDP 6666/6667: `{ip, id, product, version}`), `status({ip, id, key, version})` (data points) and `set(device, {"1": true})` over TCP 6668 with the device's local key, protocol 3.3 and 3.4; the app keeps devices and keys; needs `files`; ShareOS 0.2.0-beta.11+. **Admin accounts only.** |
+| `sensors` | The values of the sensors at the box's MQTT broker (system app `mosquitto`) through `ShareOS.sensors` – `list()` (every series: `id`, device, name, last value and its time) and `data(ids, from, to)` (up to 16 series; up to 2 days every value `[t, value]`, up to 100 days the hours, then the days `[t, mean, min, max]`); **reading only, every account**; needs `files`; ShareOS 0.4.0-beta.5+. `list()` and the last 24 hours come from memory; longer periods wake a sleeping drive, so do not ask for them on a timer. |
 | `docker` | Docker hosts of the homelab through their Docker Engine API (`http://host:2375` / `https://host:2376`) via `ShareOS.docker` – `hosts()`, `setHost()`, `removeHost()`, `version`, `info`, `images`, `containers`, `inspect`, `stats`, `logs` (plain text), `action(host, id, 'start'|'stop'|'restart'|'pause'|'unpause')`; fixed calls only, no exec; needs `files`; ShareOS 0.2.0-beta.11+. **Admin accounts only.** Docker does not run on the box itself. |
 | `status` | One short chip in the header of the ShareOS interface through `ShareOS.status.set({ text, state, ttl })` / `.clear()` (needs `files`; ShareOS 0.2.0-beta.6+): max. 24 characters, state `ok`/`warn`/`err`/`info`, gone after `ttl` seconds (max. 600) unless set again; only the account that opened the app sees it. |
 | `notify` | Messages through the box's notification service (System → Messages, e-mail, push). In a scheduled task: `shareos-app-notify <info\|warn\|error> <key> <title> [text]` and `shareos-app-notify clear <key>` – sent when the task has finished, at most 10 per run. In the browser: `ShareOS.notify.send(level, key, title, text)` / `.clear(key)` (needs `files`, **admin accounts only**). The same key is one message (counted, sent again after 24 h at most); key 1–32 characters `A-Z a-z 0-9 . _ -`, title ≤ 100 characters (the app's name is put in front), text ≤ 1000; at most 20 messages an hour per app. ShareOS 0.2.0-beta.12+. |
