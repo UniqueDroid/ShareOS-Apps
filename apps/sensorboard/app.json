@@ -1,7 +1,7 @@
 {
   "id": "sensorboard",
   "name": "SensorBoard",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "UniqueDroid",
   "description": {
     "de": "Werte der Sensoren im Haus (Temperatur, Luftfeuchte und mehr), die am MQTT-Broker der Box ankommen: aktueller Stand je Raum, Kurven für Tag, Woche, Monat und Jahr, Grenzwerte und CSV-Export.",

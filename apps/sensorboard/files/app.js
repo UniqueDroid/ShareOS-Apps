@@ -14,6 +14,7 @@ const FS = (SOS && SOS.fs) || null;
 const API = (SOS && SOS.sensors) || null;
 const T = (s) => (window.sosT ? window.sosT(s) : s);
 const LANG = (SOS && SOS.lang) || 'de';
+const LOCALE = LANG === 'en' ? 'en-GB' : LANG;   // like ShareOS: 24 hours, day before month
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
 
@@ -50,9 +51,9 @@ const store = { get(k) { try { return localStorage.getItem('sensorboard_' + k); 
 
 /* ---------- numbers and times ---------- */
 
-const num = (v, digits) => v.toLocaleString(LANG, digits == null ? { maximumFractionDigits: Math.abs(v) >= 100 ? 1 : 2 } : { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const num = (v, digits) => v.toLocaleString(LOCALE, digits == null ? { maximumFractionDigits: Math.abs(v) >= 100 ? 1 : 2 } : { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const withUnit = (v, s) => num(v) + (s.unit ? ' ' + s.unit : '');
-const fmt = (t, o) => new Date(t * 1000).toLocaleString(LANG, o);
+const fmt = (t, o) => new Date(t * 1000).toLocaleString(LOCALE, o);
 const clock = (t) => fmt(t, { hour: '2-digit', minute: '2-digit' });
 const date = (t, year) => fmt(t, year ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
 function age(sec) {

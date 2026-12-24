@@ -16,7 +16,7 @@ h2 { font-size: 14px; margin: 0; }
 .seg button { border-radius: 0; margin-left: -1px; }
 .seg button:first-child { border-radius: 6px 0 0 6px; margin: 0; }
 .seg button:last-child { border-radius: 0 6px 6px 0; }
-.seg button[aria-pressed="true"] { background: var(--sos-accent); color: var(--sos-bg); border-color: var(--sos-accent); font-weight: 600; }
+.seg button[aria-pressed="true"] { background: var(--sos-accent); color: var(--sos-ink, var(--sos-bg)); border-color: var(--sos-accent); font-weight: 600; }
 .nav { display: flex; align-items: center; gap: 6px; }
 #period { min-width: 150px; text-align: center; font-variant-numeric: tabular-nums; }
 .right { margin-left: auto; }
@@ -70,7 +70,7 @@ form input { width: 100%; background: var(--sos-bg); color: var(--sos-text); bor
 fieldset { border: 1px solid var(--sos-line); border-radius: 8px; margin: 0 0 10px; padding: 8px 12px 12px; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; }
 .hint { margin: 0; font-size: 12px; color: var(--sos-muted); }
 .actions { display: flex; justify-content: flex-end; gap: 8px; }
-.primary { background: var(--sos-accent); color: var(--sos-bg); border-color: var(--sos-accent); font-weight: 600; }
+.primary { background: var(--sos-accent); color: var(--sos-ink, var(--sos-bg)); border-color: var(--sos-accent); font-weight: 600; }
 @media (max-width: 640px) {
   .bar { position: static; padding: 10px 12px; }
   .seg, .nav { width: 100%; } .seg button { flex: 1; } #period { flex: 1; min-width: 0; } .right { margin-left: 0; }
