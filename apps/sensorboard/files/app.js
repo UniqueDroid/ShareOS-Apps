@@ -21,6 +21,9 @@ const esc = (s) => String(s).replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&
 const DAY = 86400;
 const RANGES = { day: DAY, week: 7 * DAY, month: 30 * DAY, year: 365 * DAY };
 const PER_CALL = 16;     // series per request, a limit of the box
+const PER_CALL_DAY = 8;  // the same for a day: up to 2880 values each. More of them in one answer
+                         // ended the box's rpcd before ShareOS 0.4.0-beta.8, and with it all sign-ins
+const FINE = 300;        // a day with very many values comes as means of 5 minutes
 const PER_CHART = 8;     // lines per graph: as many colours as can be told apart
 const OLD = 2 * 3600;    // no new value for so long: said on the card
 
@@ -45,7 +48,7 @@ let step = 0;
 let range = 'day', offset = 0, shown = { from: 0, to: 0 };
 let settings = { devices: {}, series: {} };  // names; unit and limits per "device/name"
 let hidden = new Set();                      // "device" that is hidden in the graphs
-let home = null, request = 0, editing = null;
+let home = null, request = 0, loading = false, editing = null;
 
 const store = { get(k) { try { return localStorage.getItem('sensorboard_' + k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem('sensorboard_' + k, v); } catch (_) { /* not kept */ } } };
 
@@ -113,21 +116,70 @@ async function refresh() {
   }
 }
 
-async function load() {
-  if (!box) return;
-  const span = RANGES[range], to = box.now + 1 - offset * span, from = to - span, my = ++request;
-  try {
-    const ids = series.map((s) => s.id), got = {};
-    let st = 0;
-    for (let i = 0; i < ids.length; i += PER_CALL) {
-      const r = await API.data(ids.slice(i, i + PER_CALL), from, to);
-      if (my !== request) return;            // another period was chosen meanwhile
-      Object.assign(got, r.series);
-      st = r.step;
+// all values from "from" to "to": { step, series }
+async function fetchAll(ids, from, to, my) {
+  const n = to - from <= 2 * DAY ? PER_CALL_DAY : PER_CALL, parts = [];
+  for (let i = 0; i < ids.length; i += n) parts.push(ids.slice(i, i + n));
+  const got = {}, single = [];
+  let st = 0;
+  for (const p of parts) {
+    const r = await API.data(p, from, to, st === FINE ? FINE : 0);
+    if (my !== request) return null;         // another period was chosen meanwhile
+    Object.assign(got, r.series);
+    if (r.step === FINE && !st && single.length) {
+      // the ones before came value by value: one graph, one step
+      for (const q of single) {
+        const again = await API.data(q, from, to, FINE);
+        if (my !== request) return null;
+        Object.assign(got, again.series);
+      }
     }
-    data = got; step = st; shown = { from, to };
+    single.push(p);
+    st = r.step;
+  }
+  return { step: st, series: got };
+}
+// what came since the last time, added to what is shown; false: not possible
+async function fetchNew(ids, from, to, my) {
+  if (!shown.to || to - from > 2 * DAY || to - shown.to > DAY / 2 || ids.some((id) => !data[id])) return false;
+  // a little more than needed: the last values may have come in late, the last step was not full
+  const since = step ? Math.floor((shown.to - 120) / step) * step : shown.to - 120;
+  const got = {};
+  for (let i = 0; i < ids.length; i += PER_CALL_DAY) {
+    const r = await API.data(ids.slice(i, i + PER_CALL_DAY), since, to, step);
+    if (my !== request) return true;
+    if (r.step !== step) return false;
+    Object.assign(got, r.series);
+  }
+  ids.forEach((id) => { data[id] = data[id].filter((p) => p[0] < since && p[0] >= from - step).concat(got[id] || []); });
+  return true;
+}
+let loaded = '';                             // the period that data holds
+function busy(on) {
+  loading = on;
+  $('charts').setAttribute('aria-busy', on);
+  $('loading').hidden = !on; $('period').hidden = on;
+  if (on && !loaded) $('charts').innerHTML = `<article class="panel"><div class="plot"><div class="empty">${esc(T('wird geladen …'))}</div></div></article>`;
+}
+async function load(only_new) {
+  if (!box) return;
+  const span = RANGES[range], to = box.now + 1 - offset * span, from = to - span, my = ++request, ids = series.map((s) => s.id);
+  const what = range + offset;
+  pressed();
+  try {
+    if (!(only_new && loaded === what && await fetchNew(ids, from, to, my))) {
+      if (my !== request) return;
+      busy(!only_new);
+      loading = true;
+      const r = await fetchAll(ids, from, to, my);
+      if (!r) return;
+      data = r.series; step = r.step;
+    }
+    if (my !== request) return;
+    shown = { from, to }; loaded = what;
+    busy(false);
   } catch (e) {
-    if (my === request) note(T('Der Verlauf lässt sich nicht lesen: ') + e.message);
+    if (my === request) { busy(false); note(T('Der Verlauf lässt sich nicht lesen: ') + e.message); }
     return;
   }
   show();
@@ -135,9 +187,11 @@ async function load() {
 
 /* ---------- view ---------- */
 
-function show() {
+function pressed() {
   document.querySelectorAll('#ranges button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.range === range));
   $('fwd').disabled = $('today').disabled = offset === 0;
+}
+function show() {
   const { from, to } = shown;
   $('period').textContent = !to ? '' : range === 'day' ? `${date(from)} ${clock(from)} – ${clock(to)}` : `${date(from, range === 'year')} – ${date(to, range === 'year')}`;
   showCharts();
@@ -215,7 +269,7 @@ function timeTicks(from, to, width) {
 // a sensor that was silent for a while leaves a gap, no straight line
 function pieces(pts) {
   const gaps = pts.slice(1).map((p, i) => p[0] - pts[i][0]).sort((a, b) => a - b);
-  const max = step ? step * 3 : Math.max(900, 4 * (gaps[gaps.length >> 1] || 0));
+  const max = step > FINE ? step * 3 : Math.max(900, 4 * (gaps[gaps.length >> 1] || 0));
   const out = [];
   pts.forEach((p, i) => { if (!i || p[0] - pts[i - 1][0] > max) out.push([]); out[out.length - 1].push(p); });
   return out;
@@ -266,7 +320,7 @@ function nearest(list, t, get) {
 function hideTip() { $('tip').hidden = true; document.querySelectorAll('.hover').forEach((h) => { h.innerHTML = ''; }); }
 function readAt(svg, g, i) {
   hideTip();
-  const { x, y, W, H, TOP, B } = g.at, t = g.times[i], reach = step ? step / 2 : Math.max(600, (shown.to - shown.from) / 150);
+  const { x, y, W, H, TOP, B } = g.at, t = g.times[i], reach = step > FINE ? step / 2 : Math.max(600, (shown.to - shown.from) / 150);
   g.pos = i;
   let marks = `<line class="cross" x1="${x(t)}" x2="${x(t)}" y1="${TOP}" y2="${H - B}"/>`, rows = '';
   g.vis.forEach((v) => {
@@ -379,9 +433,9 @@ let resizing = null;
 addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(showCharts, 120); });
 
 async function tick() {
-  if (document.hidden) return;
+  if (document.hidden || loading) return;  // a box that needs long is not asked again meanwhile
   await refresh();
-  if (range === 'day' && offset === 0 && $('tip').hidden && !$('charts').contains(document.activeElement)) load();
+  if (range === 'day' && offset === 0 && $('tip').hidden && !$('charts').contains(document.activeElement)) load(true);
 }
 
 (async () => {

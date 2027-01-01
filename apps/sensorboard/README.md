@@ -4,9 +4,10 @@ Shows the values of sensors that reach the MQTT broker of the box (system app
 `mosquitto`, topics `sensors/<device>/…`): the current values per device and
 their history as graphs.
 
-- **Day, week, month, year** – with ‹ and › further back. Up to two days every
-  value is drawn, up to 100 days the mean of each hour, then of each day. With
-  only one device shown, the band is the range from lowest to highest value.
+- **Day, week, month, year** – with ‹ and › further back. Of a day every
+  value is drawn (with very many sensors the mean of five minutes), of a week or
+  a month the mean of each hour, of a year that of each day. With only one
+  device shown, the band is the range from lowest to highest value.
 - One graph per kind of value (temperature, humidity …) with all devices in it;
   a click on a name hides or shows its line.
 - **Limits** per value (⚙): below or above, the card and a line at the top say

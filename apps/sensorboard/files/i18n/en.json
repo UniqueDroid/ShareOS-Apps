@@ -45,6 +45,7 @@
   "Alles ausgeblendet": "Everything is hidden",
   "Speichern auf der Box fehlgeschlagen:": "Saving on the box failed:",
   "Die Box antwortet nicht:": "The box does not answer:",
+  "wird geladen …": "loading …",
   "Der Verlauf lässt sich nicht lesen:": "The history cannot be read:",
   "Der Verlauf wird nicht aufgezeichnet. Ein Administrator schaltet ihn unter Dienste → MQTT ein.": "The history is not being recorded. An administrator switches it on under Services → MQTT.",
   "Noch keine Werte. Ein Sensor sendet an den MQTT-Broker der Box, zum Beispiel an sensors/wohnzimmer/temperature.": "No values yet. A sensor sends to the MQTT broker of the box, for example to sensors/living-room/temperature.",
