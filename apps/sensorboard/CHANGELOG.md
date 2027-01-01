@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0
+
+- A day of many sensors no longer signs everybody out: the values are fetched in
+  smaller parts. This helps on ShareOS before 0.4.0-beta.8 too.
+- The open graph of the day fetches only the new values every minute, not the
+  whole day again.
+- While the values of a period are loading, the app says so.
+- With ShareOS 0.4.0-beta.8 a day with very many values is drawn from means of
+  five minutes.
+
 ## 1.0.1
 
 - Times in English with 24 hours, like the ShareOS interface.

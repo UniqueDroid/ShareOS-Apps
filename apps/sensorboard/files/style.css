@@ -18,7 +18,7 @@ h2 { font-size: 14px; margin: 0; }
 .seg button:last-child { border-radius: 0 6px 6px 0; }
 .seg button[aria-pressed="true"] { background: var(--sos-accent); color: var(--sos-ink, var(--sos-bg)); border-color: var(--sos-accent); font-weight: 600; }
 .nav { display: flex; align-items: center; gap: 6px; }
-#period { min-width: 150px; text-align: center; font-variant-numeric: tabular-nums; }
+#period, #loading { min-width: 150px; text-align: center; font-variant-numeric: tabular-nums; }
 .right { margin-left: auto; }
 .note, .alarms { width: calc(100% - 36px); max-width: 1244px; margin: 14px auto 0; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--sos-line); background: var(--sos-panel); }
 .alarms { border-color: var(--sos-err); }
@@ -73,7 +73,8 @@ fieldset { border: 1px solid var(--sos-line); border-radius: 8px; margin: 0 0 10
 .primary { background: var(--sos-accent); color: var(--sos-ink, var(--sos-bg)); border-color: var(--sos-accent); font-weight: 600; }
 @media (max-width: 640px) {
   .bar { position: static; padding: 10px 12px; }
-  .seg, .nav { width: 100%; } .seg button { flex: 1; } #period { flex: 1; min-width: 0; } .right { margin-left: 0; }
+  .seg, .nav { width: 100%; } .seg button { flex: 1; } #period, #loading { flex: 1; min-width: 0; } .right { margin-left: 0; }
   main { padding: 12px; } .note, .alarms { width: calc(100% - 24px); margin-top: 12px; }
   fieldset { grid-template-columns: 1fr 1fr; }
 }
+[aria-busy="true"] { opacity: .5; transition: opacity .2s .3s; }
