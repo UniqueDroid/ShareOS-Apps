@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cameras</title>
+  <link rel="stylesheet" href="/_shareos/theme.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="sos-app">
+  <header class="bar">
+    <h1>Cameras</h1>
+    <div class="seg" id="views" role="group" aria-label="Ansicht" hidden>
+      <button data-view="grid">Raster</button>
+      <button data-view="large">Groß</button>
+    </div>
+    <span id="program" class="muted"></span>
+    <button id="add" class="sos-btn primary right" hidden>+ Kamera hinzufügen</button>
+  </header>
+
+  <div id="note" class="note" role="status" hidden></div>
+  <main id="main"></main>
+
+  <dialog id="dlg" class="sos-dialog" aria-labelledby="dlg-title">
+    <form id="form" autocomplete="off">
+      <h2 id="dlg-title"></h2>
+      <div id="fields">
+        <label>Name<input class="sos-input" id="f-name" maxlength="40" required></label>
+        <div id="f-rtsp">
+          <label>Adresse<input class="sos-input" id="f-url" maxlength="300" placeholder="rtsp://192.168.1.60:554/stream1" spellcheck="false" autocapitalize="off"></label>
+          <label>Kleines Bild für das Raster (freiwillig)<input class="sos-input" id="f-sub" maxlength="300" placeholder="rtsp://192.168.1.60:554/stream2" spellcheck="false" autocapitalize="off"></label>
+          <label>Benutzer der Kamera<input class="sos-input" id="f-user" maxlength="64" spellcheck="false" autocapitalize="off"></label>
+          <label>Passwort der Kamera<input class="sos-input" id="f-pass" type="password" maxlength="128" autocomplete="new-password"></label>
+        </div>
+      </div>
+      <p id="f-ask" hidden></p>
+      <p id="f-error" class="error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" class="sos-btn danger" id="f-remove">Entfernen …</button>
+        <button type="button" class="sos-btn" id="f-cancel">Abbrechen</button>
+        <button class="sos-btn primary" id="f-ok"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/_shareos/app.js"></script>
+  <script src="sos-i18n.js"></script>
+  <script src="player.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

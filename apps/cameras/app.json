@@ -1,0 +1,18 @@
+{
+  "id": "cameras",
+  "name": "Cameras",
+  "version": "1.0.0",
+  "publisher": "ivnnv",
+  "description": {
+    "de": "Live-Bild der IP-Kameras im Haus, im Raster oder groß: RTSP-Kameras eintragen, ändern und entfernen. Die Box reicht die Bilder mit MediaMTX oder go2rtc unverändert weiter, ohne Cloud.",
+    "en": "Live view of the IP cameras at home, as a grid or large: add, change and remove RTSP cameras. The box passes the pictures on unchanged with MediaMTX or go2rtc, without a cloud."
+  },
+  "type": "webapp",
+  "entry": "index.html",
+  "icon": "icon.svg",
+  "category": "media",
+  "license": "GPL-2.0-only",
+  "min_shareos": "0.3.0-beta.21",
+  "permissions": ["files", "camera"],
+  "window": { "width": 1200, "height": 820 }
+}
