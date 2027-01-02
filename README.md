@@ -14,7 +14,7 @@ installs them with one click – the same way it offers firmware updates.
 
 ## Apps
 
-47 web apps. Most save their data in the personal folder of the signed-in
+48 web apps. Most save their data in the personal folder of the signed-in
 account on the box (permission `files`, `ShareOS.fs`) and fall back to the
 browser's storage without it.
 
@@ -45,6 +45,7 @@ browser's storage without it.
 | [PhotoDrop](apps/photodrop) | Upload photos from the phone straight to the box, with a gallery |
 | [ShareAudio](apps/shareaudio) | Voice memos and audio recordings saved on the box |
 | [VideoPlayer](apps/videoplayer) | Lightweight HTML5 cinema and video player: streams MP4/WebM with fast seeking, folder library and automatic external subtitle detection (.srt, .vtt) |
+| [Cameras](apps/cameras) | Live view of the IP cameras at home that the box relays (system app `mediamtx` or `go2rtc`): grid or large, full screen, picture in picture; add, change and remove RTSP cameras (admins, permission `camera`, ShareOS 0.3.0-beta.21+) |
 
 **Network and system**
 
@@ -182,6 +183,7 @@ releases stay on GitHub.
 | `tuya` | Tuya smart-home devices on the home network **without the cloud** through `ShareOS.tuya` – `discover(seconds)` (their announcements on UDP 6666/6667: `{ip, id, product, version}`), `status({ip, id, key, version})` (data points) and `set(device, {"1": true})` over TCP 6668 with the device's local key, protocol 3.3 and 3.4; the app keeps devices and keys; needs `files`; ShareOS 0.2.0-beta.11+. **Admin accounts only.** |
 | `sensors` | The values of the sensors at the box's MQTT broker (system app `mosquitto`) through `ShareOS.sensors` – `list()` (every series: `id`, device, name, last value and its time) and `data(ids, from, to)` (up to 16 series; up to 2 days every value `[t, value]`, up to 100 days the hours, then the days `[t, mean, min, max]`); **reading only, every account**; needs `files`; ShareOS 0.4.0-beta.5+. `list()` and the last 24 hours come from memory; longer periods wake a sleeping drive, so do not ask for them on a timer. |
 | `docker` | Docker hosts of the homelab through their Docker Engine API (`http://host:2375` / `https://host:2376`) via `ShareOS.docker` – `hosts()`, `setHost()`, `removeHost()`, `version`, `info`, `images`, `containers`, `inspect`, `stats`, `logs` (plain text), `action(host, id, 'start'|'stop'|'restart'|'pause'|'unpause')`; fixed calls only, no exec; needs `files`; ShareOS 0.2.0-beta.11+. **Admin accounts only.** Docker does not run on the box itself. |
+| `camera` | The box's IP cameras (system app `mediamtx` or `go2rtc`, only one runs) through `ShareOS.camera` – `status()`, `set({enabled, backend, folder, keep_days, keep_gb})`, `saveCamera()`, `removeCamera(id)`, `access()` (stream addresses and the viewer account), `restart()`, `log()`; a camera's password goes in and never comes back; needs `files`; ShareOS 0.3.0-beta.21+. **Admin accounts only.** |
 | `status` | One short chip in the header of the ShareOS interface through `ShareOS.status.set({ text, state, ttl })` / `.clear()` (needs `files`; ShareOS 0.2.0-beta.6+): max. 24 characters, state `ok`/`warn`/`err`/`info`, gone after `ttl` seconds (max. 600) unless set again; only the account that opened the app sees it. |
 | `notify` | Messages through the box's notification service (System → Messages, e-mail, push). In a scheduled task: `shareos-app-notify <info\|warn\|error> <key> <title> [text]` and `shareos-app-notify clear <key>` – sent when the task has finished, at most 10 per run. In the browser: `ShareOS.notify.send(level, key, title, text)` / `.clear(key)` (needs `files`, **admin accounts only**). The same key is one message (counted, sent again after 24 h at most); key 1–32 characters `A-Z a-z 0-9 . _ -`, title ≤ 100 characters (the app's name is put in front), text ≤ 1000; at most 20 messages an hour per app. ShareOS 0.2.0-beta.12+. |
 | `files` | Read, change and delete the files the signed-in user reaches in the file browser (his personal folder; admins: all volumes and USB drives), with his rights, while the app is open – through `ShareOS.fs` (ShareOS 0.1.0-beta.11+). For file managers and editors that save on the box. Accounts without "Dateien" get one private folder of the app instead (root `app`, `private: true`, ShareOS 0.2.0-beta.9+). Admins get their personal folder as the first root, marked `home: true` (root: `home/root` on the apps drive; ShareOS 0.2.0-beta.10+) – pick `roots.find(r => r.home) || roots[0]` to store an app's data. |
