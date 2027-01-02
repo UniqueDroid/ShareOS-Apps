@@ -61,6 +61,8 @@ class CameraPlayer {
     if (!mine()) { leave(); return; }
     if (!r.ok) throw problem(/codec/i.test(text) ? 'codec' : 'camera');
     this.leave = leave;
+    // MediaMTX also says yes without a common codec, with the video switched off in its answer
+    if (/^m=video 0 /m.test(text)) throw problem('codec');
     await pc.setRemoteDescription({ type: 'answer', sdp: text });
   }
 
