@@ -191,6 +191,8 @@ function setup() {
     return hint('Der Kameradienst läuft nicht', 'Er ist eingeschaltet, aber beendet.', button('Neu starten', (e) => change(e.currentTarget, () => API.restart().then(API.status)), 'primary'));
   if (!box.cameras.length)
     return hint('Noch keine Kamera', 'Trage die erste Kamera mit ihrer RTSP-Adresse ein. Sie steht in der Anleitung oder in der App der Kamera.', button('+ Kamera hinzufügen', () => edit(null), 'primary'));
+  if (!access)
+    return hint('Die Adressen der Kameras fehlen', 'Die Box hat sie nicht herausgegeben.', button('Noch einmal versuchen', (e) => change(e.currentTarget, API.status), 'primary'));
   return null;
 }
 
@@ -267,8 +269,11 @@ function splitAccount() {
     if (!m) continue;
     const [u, ...p] = m[2].split(':'), plain = (s) => { try { return decodeURIComponent(s); } catch (_) { return s; } };
     $(id).value = m[1] + m[3];
-    if (!$('f-user').value) $('f-user').value = plain(u);
-    if (!$('f-pass').value) $('f-pass').value = plain(p.join(':'));
+    const user = $('f-user'), pass = $('f-pass'), main = id === 'f-url';
+    // user and password belong together; a second address never replaces another account
+    if (!main && user.value && user.value !== plain(u)) continue;
+    user.value = plain(u);
+    if (p.length && (main || !pass.value)) pass.value = plain(p.join(':'));
   }
 }
 

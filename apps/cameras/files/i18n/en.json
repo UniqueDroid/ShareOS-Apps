@@ -49,6 +49,8 @@
   "Der Kameradienst läuft nicht": "The camera service is not running",
   "Er ist eingeschaltet, aber beendet.": "It is switched on, but it has ended.",
   "Neu starten": "Restart",
+  "Die Adressen der Kameras fehlen": "The addresses of the cameras are missing",
+  "Die Box hat sie nicht herausgegeben.": "The box did not give them.",
   "Noch keine Kamera": "No camera yet",
   "Trage die erste Kamera mit ihrer RTSP-Adresse ein. Sie steht in der Anleitung oder in der App der Kamera.": "Add the first camera with its RTSP address. You find it in the manual or in the app of the camera.",
   "Groß anzeigen": "Show large",
